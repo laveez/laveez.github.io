@@ -28,7 +28,7 @@ const Label = ({ children, sx }) => (
 );
 
 const Tagline = ({ children, sx }) => (
-  <Typography sx={{ color: 'text.secondary', fontSize: 29, lineHeight: 1.35, ...sx }}>
+  <Typography sx={{ color: 'text.secondary', fontSize: 29, lineHeight: 1.35, textWrap: 'balance', ...sx }}>
     {children}
   </Typography>
 );
