@@ -157,50 +157,6 @@ export const hoverScale = {
   },
 };
 
-// Icon button hover - snappy
-export const hoverButton = {
-  rest: {
-    scale: 1,
-  },
-  hover: {
-    scale: 1.08,
-    transition: {
-      duration: 0.12,
-      ease: snappy,
-    },
-  },
-  tap: {
-    scale: 0.95,
-    transition: {
-      duration: 0.08,
-    },
-  },
-};
-
-// Page/tab transition - quick and clean
-export const pageTransition = {
-  initial: {
-    opacity: 0,
-    y: 12,
-  },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.25,
-      ease: snappy,
-    },
-  },
-  exit: {
-    opacity: 0,
-    y: -8,
-    transition: {
-      duration: 0.15,
-      ease: smooth,
-    },
-  },
-};
-
 // Profile avatar - bouncy entrance
 export const avatarReveal = {
   hidden: {

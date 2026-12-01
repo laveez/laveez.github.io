@@ -6,7 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#141414" />
     <title>Laveez - Niko Muukkonen</title>
-    <style>html, body { background-color: #141414; }</style>
+    <style>
+      /* What lies behind a page: dark, or white once the welcome page or the CV is on its light theme */
+      html, body { background-color: #141414; }
+      html[data-ground='dark'] { color-scheme: dark; }
+      html[data-ground='light'] { color-scheme: light; }
+      html[data-ground='light'], html[data-ground='light'] body { background-color: #FFFFFF; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

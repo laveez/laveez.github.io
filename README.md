@@ -4,7 +4,7 @@
 
 **Personal website & resume**
 
-React + Material-UI resume with animated sections, dark/light theme, and automated PDF generation.
+React resume site: a welcome page, a one-page CV, a dust animation drawn on canvas, dark and light themes, and automated PDF generation.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-brightgreen?style=flat-square)](https://nodejs.org)
@@ -24,8 +24,9 @@ React + Material-UI resume with animated sections, dark/light theme, and automat
 ## Features
 
 - **Welcome page** — front page with links to the CV and the PDF; the CV lives at `/cv`
-- **Responsive design** — dark/light theme toggle, custom mobile layout
-- **Animated sections** — Framer Motion entrance animations and hover effects
+- **One-page CV** — all sections on one scrolling page under a slim bar with section links (`/cv#work`, `/cv#projects`, ...)
+- **Responsive design** — dark by default with a light theme toggle; layouts from 320px phones to ultrawide monitors
+- **Dust animation** — canvas dust that moves with the scroll and the pointer, builds the closing sentence, and carries the transition between the two pages; a pause button and `prefers-reduced-motion` stop it
 - **Dynamic data** — resume content driven by a single JSON file
 - **PDF generation** — Puppeteer renders a print-optimized view to PDF
 - **Link preview card** — Puppeteer screenshots the `/profile-card` route into `card-dark.png` and `card-light.png`, plus a photo-less `banner-dark.png` and `banner-light.png` for READMEs
@@ -57,7 +58,10 @@ Opens at [localhost:5173](http://localhost:5173).
 
 ## How It Works
 
-Resume data lives in `data/resume.json` (modified JSON Resume schema). The React app reads this file and renders each section — basics, experience, skills, projects, etc. — as Material-UI components wrapped in Framer Motion animations.
+Resume data lives in `data/resume.json` (modified JSON Resume schema). The React app reads this file and renders it twice:
+
+- `src/site/` holds the welcome page and the CV: plain React components with their own CSS, and the dust effect in `src/site/dust/` (two canvases, no animation library).
+- `src/components/` holds the print views, the link-preview card and `/100-tehtavaa`: Material-UI components with Framer Motion. They load as a separate chunk, so the two main pages do not carry those libraries.
 
 A dedicated print view strips animations and applies a clean layout. Puppeteer navigates to the print route, waits for render, and saves the output as a downloadable PDF. Print CSS overrides ensure correct rendering regardless of animation state.
 

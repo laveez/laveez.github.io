@@ -1,23 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  BrowserRouter as Router, Navigate, Outlet, Route, Routes, useLocation, useNavigationType,
-} from 'react-router-dom';
-import { CssBaseline, ThemeProvider } from '@mui/material';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter as Router, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import resumeData from '../data/resume.json';
-import { PRINT_TYPE } from './components/common/enums.js';
-import Footer from './components/common/Footer.jsx';
-import SataTehtavaa from './components/other/SataTehtavaa.jsx';
-import PrintView from './components/PrintView.jsx';
-import ProfileCard from './components/ProfileCard.jsx';
-import Resume from './components/Resume.jsx';
-import Welcome from './components/Welcome.jsx';
-import createAppTheme from './theme.js';
-import './print.css';
+import Cv from './site/Cv.jsx';
+import Site from './site/Site.jsx';
+import Welcome from './site/Welcome.jsx';
 import '@fontsource/montserrat/400.css';
 import '@fontsource/montserrat/600.css';
 import '@fontsource/montserrat/700.css';
 import '@fontsource/montserrat/800.css';
+import '@fontsource/open-sans/600.css';
 import '@fontsource/open-sans';
+
+// The print views, the link-preview card and 100-tehtavaa are built with Material UI. They load
+// on their own, so the welcome page and the CV do not carry that library
+const OtherPages = lazy(() => import('./components/OtherPages.jsx'));
 
 // Following a link keeps the scroll offset of the page it came from. Reload, back and
 // forward (all POP) are left alone: there the browser restores the reader's place itself
@@ -32,58 +28,17 @@ const ScrollToTop = () => {
   return null;
 };
 
-// Every page but the welcome page ends in the footer: there its profile links are already on screen
-const WithFooter = () => (
-  <>
-    <Outlet />
-    <Footer profiles={resumeData.basics.profiles} />
-  </>
+const App = () => (
+  <Router>
+    <ScrollToTop />
+    <Routes>
+      <Route element={<Site />}>
+        <Route path="" element={<Welcome resume={resumeData} />} />
+        <Route path="/cv" element={<Cv resume={resumeData} />} />
+      </Route>
+      <Route path="*" element={<Suspense fallback={null}><OtherPages /></Suspense>} />
+    </Routes>
+  </Router>
 );
-
-const App = () => {
-  const [ darkTheme, setDarkTheme ] = useState(true);
-
-  const theme = useMemo(() => createAppTheme(darkTheme), [ darkTheme ]);
-
-  return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <Router>
-        <ScrollToTop />
-        <Routes>
-          <Route
-            path=""
-            element={<Welcome
-              basics={resumeData.basics}
-              darkTheme={darkTheme}
-              setDarkTheme={setDarkTheme}
-            />}
-          />
-          <Route element={<WithFooter />}>
-            <Route
-              path="/cv"
-              element={<Resume
-                resumeData={resumeData}
-                darkTheme={darkTheme}
-                setDarkTheme={setDarkTheme}
-              />}
-            />
-            <Route path="/print" element={<PrintView resumeData={resumeData} />} />
-            <Route
-              path="/print-cover"
-              element={<PrintView resumeData={resumeData} type={PRINT_TYPE.COVER_LETTER} />}
-            />
-            <Route path="/100-tehtavaa" element={<SataTehtavaa />} />
-            <Route
-              path="/profile-card"
-              element={<ProfileCard basics={resumeData.basics} />}
-            />
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Router>
-    </ThemeProvider>
-  );
-};
 
 export default App;
