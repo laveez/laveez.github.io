@@ -16,7 +16,6 @@
     "resume",
     "react",
     "vite",
-    "mui",
     "github-pages"
   ],
   "engines": {
@@ -36,9 +35,6 @@
   "dependencies": {
     "@fontsource/montserrat": "^5.3.0",
     "@fontsource/open-sans": "^5.3.0",
-    "@mui/icons-material": "^9.5.0",
-    "@mui/material": "^9.5.0",
-    "framer-motion": "^14.12.0",
     "puppeteer": "^25.17.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -58,9 +54,5 @@
     "globals": "^17.14.0",
     "npm-check-updates": "^23.1.1",
     "vite": "^8.3.8"
-  },
-  "peerDependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1"
   }
 }

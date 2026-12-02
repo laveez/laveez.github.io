@@ -9,7 +9,6 @@ React resume site: a welcome page, a one-page CV, a dust animation drawn on canv
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-brightgreen?style=flat-square)](https://nodejs.org)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square)](https://react.dev)
-[![MUI 9](https://img.shields.io/badge/MUI-9-007FFF?style=flat-square)](https://mui.com)
 
 </div>
 
@@ -58,11 +57,11 @@ Opens at [localhost:5173](http://localhost:5173).
 
 ## How It Works
 
-Resume data lives in `data/resume.json` (modified JSON Resume schema). The React app reads this file and renders it in three places:
+Resume data lives in `data/resume.json` (modified JSON Resume schema). The React app reads this file, and everything is plain React with its own CSS:
 
-- `src/site/` holds the welcome page and the CV: plain React components with their own CSS, and the dust effect in `src/site/dust/` (two canvases, no animation library).
+- `src/site/` holds the welcome page and the CV, with the dust effect in `src/site/dust/` (two canvases, no animation library).
 - `src/site/paper/` holds `/print`, the CV set for A4, and `/print-cover`, the head of a cover letter.
-- `src/components/` holds the link-preview card and `/100-tehtavaa`: Material-UI components with Framer Motion. They load as a separate chunk, so the other pages do not carry those libraries.
+- `src/site/card/` holds `/profile-card`, which `npm run card` turns into the link-preview and README images, and `src/site/tasks/` holds `/100-tehtavaa`, a checklist that prints on one A4 sheet. Both load on their own, as `/print` does.
 
 Puppeteer opens `/print`, waits for the fonts, and prints it to PDF with the page size and margins its stylesheet sets.
 

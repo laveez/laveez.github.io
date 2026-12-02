@@ -1,0 +1,132 @@
+/* The link-preview card and the README banner. Their sizes are in src/components/common/cardSize.js,
+   which card.js reads too. */
+
+.profile-card {
+  --accent: #E7FE4D;
+  --halo: #E7FE4D12;
+  --label: #E7FE4D;
+  --ground: #141414;
+  --ink: #F4F4F4;
+  --ink-2: rgba(244, 244, 244, 0.7);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 16px / 1.5 'Open Sans', Montserrat, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* On white, lime is too faint to carry text or a border: a darker olive takes its place */
+.profile-card[data-theme='light'] {
+  --accent: #9BB201;
+  --halo: #9BB20112;
+  --label: #6B7A00;
+  --ground: #F6F6F6;
+  --ink: #141414;
+  --ink-2: rgba(20, 20, 20, 0.8);
+}
+
+.profile-card * {
+  box-sizing: border-box;
+}
+
+.profile-card :where(h1, p) {
+  margin: 0;
+}
+
+.profile-card-card {
+  display: flex;
+  align-items: center;
+  gap: 72px;
+  padding: 0 88px;
+}
+
+.profile-card-banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 72px;
+}
+
+.card-photo {
+  flex-shrink: 0;
+  width: 268px;
+  height: 268px;
+  border: 5px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 14px var(--halo);
+  object-fit: cover;
+}
+
+.card-text {
+  min-width: 0;
+}
+
+.card-name {
+  font: 800 82px / 0.92 'Montserrat', sans-serif;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.card-name span {
+  display: block;
+}
+
+.profile-card-banner .card-name {
+  font-size: 78px;
+}
+
+.card-label {
+  margin-top: 22px;
+  color: var(--label);
+  font: 700 21px / 1.5 'Montserrat', sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.profile-card-banner .card-label {
+  margin-top: 20px;
+}
+
+.card-tagline {
+  margin-top: 20px;
+  color: var(--ink-2);
+  font-size: 29px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 22px;
+}
+
+.card-row .card-tagline {
+  margin-top: 0;
+}
+
+.card-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  margin-top: 34px;
+  padding: 12px 30px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #141414;
+  font: 600 25px / 1.5 'Montserrat', sans-serif;
+}
+
+.card-row .card-pill {
+  margin-top: 0;
+}
+
+.card-pill .icon {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}

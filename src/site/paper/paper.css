@@ -1,8 +1,9 @@
 /* The CV on paper. A4 in real units, ink on white, lime only as a highlighter under ink. One size
    sets the type, and everything is measured from it in em. */
 
-/* Every page ends on the name (Paper.jsx writes it in) and the page number */
-@page {
+/* Every page ends on the name (Paper.jsx writes it in) and the page number. A named page, so
+   that another page printed in the same visit keeps its own margins and has no such footer */
+@page paper {
   size: A4;
   margin: 13mm 14mm;
 
@@ -29,6 +30,7 @@ html:has(.paper) body {
 }
 
 .paper {
+  page: paper;
   --size: 7pt;
   --ink: #141414;
   --ink-2: #3B3B3B;

@@ -92,7 +92,9 @@ const Head = ({ basics }) => (
 
 // The name in the foot of every page. A page margin box cannot read the page, so its text is
 // written into the stylesheet
-const FootName = ({ basics }) => <style>{`@page { @bottom-left { content: ${JSON.stringify(basics.name)}; } }`}</style>;
+const FootName = ({ basics }) =>
+  <style>{`@page paper { @bottom-left { content: ${JSON.stringify(basics.name)}; } }`}</style>
+;
 
 const Cover = ({ basics }) => (
   <main className="paper">
