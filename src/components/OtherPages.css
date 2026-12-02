@@ -1,0 +1,11 @@
+/* Printing 100-tehtavaa: no footer or home button, and none of the dark ground index.html paints */
+@media print {
+  html,
+  body {
+    background-color: #FFFFFF !important;
+  }
+
+  .no-display-on-print {
+    display: none !important;
+  }
+}

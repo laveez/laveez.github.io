@@ -8,22 +8,6 @@ const snappy = [ 0.25, 0.1, 0.25, 1 ];
 const bouncy = [ 0.34, 1.56, 0.64, 1 ];
 const smooth = [ 0.4, 0, 0.2, 1 ];
 
-// Fade in while sliding up
-export const fadeInUp = {
-  hidden: {
-    opacity: 0,
-    y: 20,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.3,
-      ease: snappy,
-    },
-  },
-};
-
 // Fade in while scaling up slightly
 export const fadeInScale = {
   hidden: {
@@ -153,40 +137,6 @@ export const hoverScale = {
     scale: 0.92,
     transition: {
       duration: 0.08,
-    },
-  },
-};
-
-// Profile avatar - bouncy entrance
-export const avatarReveal = {
-  hidden: {
-    opacity: 0,
-    scale: 0.6,
-  },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: {
-      duration: 0.4,
-      ease: bouncy,
-    },
-  },
-};
-
-// Text reveal with blur - crisp
-export const textReveal = {
-  hidden: {
-    opacity: 0,
-    y: 6,
-    filter: 'blur(6px)',
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: {
-      duration: 0.3,
-      ease: snappy,
     },
   },
 };

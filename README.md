@@ -28,7 +28,7 @@ React resume site: a welcome page, a one-page CV, a dust animation drawn on canv
 - **Responsive design** — dark by default with a light theme toggle; layouts from 320px phones to ultrawide monitors
 - **Dust animation** — canvas dust that moves with the scroll and the pointer, builds the closing sentence, and carries the transition between the two pages; a pause button and `prefers-reduced-motion` stop it
 - **Dynamic data** — resume content driven by a single JSON file
-- **PDF generation** — Puppeteer renders a print-optimized view to PDF
+- **PDF generation** — Puppeteer prints `/print`, the CV set for A4, to PDF
 - **Link preview card** — Puppeteer screenshots the `/profile-card` route into `card-dark.png` and `card-light.png`, plus a photo-less `banner-dark.png` and `banner-light.png` for READMEs
 - **CI/CD** — GitHub Actions lint, build, and deploy to GitHub Pages
 
@@ -58,12 +58,13 @@ Opens at [localhost:5173](http://localhost:5173).
 
 ## How It Works
 
-Resume data lives in `data/resume.json` (modified JSON Resume schema). The React app reads this file and renders it twice:
+Resume data lives in `data/resume.json` (modified JSON Resume schema). The React app reads this file and renders it in three places:
 
 - `src/site/` holds the welcome page and the CV: plain React components with their own CSS, and the dust effect in `src/site/dust/` (two canvases, no animation library).
-- `src/components/` holds the print views, the link-preview card and `/100-tehtavaa`: Material-UI components with Framer Motion. They load as a separate chunk, so the two main pages do not carry those libraries.
+- `src/site/paper/` holds `/print`, the CV set for A4, and `/print-cover`, the head of a cover letter.
+- `src/components/` holds the link-preview card and `/100-tehtavaa`: Material-UI components with Framer Motion. They load as a separate chunk, so the other pages do not carry those libraries.
 
-A dedicated print view strips animations and applies a clean layout. Puppeteer navigates to the print route, waits for render, and saves the output as a downloadable PDF. Print CSS overrides ensure correct rendering regardless of animation state.
+Puppeteer opens `/print`, waits for the fonts, and prints it to PDF with the page size and margins its stylesheet sets.
 
 GitHub Actions deploys on push to main: lint, build, generate PDF, and publish to GitHub Pages.
 
