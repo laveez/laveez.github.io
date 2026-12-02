@@ -21,8 +21,6 @@ export const CORE_SKILLS = new Set([
   'Agentic AI', 'Scrum', 'Kanban', 'Consulting', 'Leadership', 'Mentoring',
 ]);
 
-export const headline = basics => [ basics.summary, basics.tagline ].filter(Boolean).join(' ');
-
 export const placeOf = basics =>
   `${basics.location.city}, ${basics.location.region}, ${basics.location.countryCode}`;
 

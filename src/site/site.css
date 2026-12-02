@@ -54,6 +54,7 @@ body {
   --focus: var(--accent);
   --link-hover-ink: var(--accent);
   --link-hover-bg: transparent;
+  --veil: rgba(20, 20, 20, 0.82);
 }
 
 /* Lime never carries text on white (1.1:1): it is a highlighter under ink, and the button is ink */
@@ -71,6 +72,7 @@ body {
   --link-hover-ink: #141414;
   --link-hover-bg: var(--accent);
   --name-hover: var(--ink);
+  --veil: rgba(255, 255, 255, 0.84);
 }
 
 @keyframes site-in {
@@ -315,6 +317,12 @@ body {
   color: #141414;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+/* The intro under the name ends on the line the CV ends on: a shade stronger than the rest */
+.site .lead-close {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 @keyframes rise-in {

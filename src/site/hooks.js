@@ -106,6 +106,19 @@ export const useHashOnLoad = () => {
   }, []);
 };
 
+// Marks an element while any of it is in the window, for what should only move while it is seen
+export const useInView = ref => {
+  useEffect(() => {
+    const element = ref.current;
+    const observer = new IntersectionObserver(([ entry ]) => {
+      element.toggleAttribute('data-in-view', entry.isIntersecting);
+    });
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [ ref ]);
+};
+
 // One shared observer marks rows as they come into the window; the stylesheet does the arriving.
 // Every row before one that has arrived counts as seen too: after a jump to a later section
 // nothing waits hidden above the window

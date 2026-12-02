@@ -2,10 +2,9 @@ import { Fragment, useRef } from 'react';
 import { RESUME_PDF } from '../components/common/enums.js';
 import DustField from './dust/DustField.jsx';
 import Bar from './Bar.jsx';
-import { headline } from './content.js';
-import { useArrivals, useCurrentSection, useHashOnLoad } from './hooks.js';
+import { useArrivals, useCurrentSection, useHashOnLoad, useInView } from './hooks.js';
 import Icon from './Icon.jsx';
-import { ProfileLinks } from './parts.jsx';
+import { Lead, ProfileLinks } from './parts.jsx';
 import Sections from './Sections.jsx';
 import { useMotionOn } from './state.js';
 
@@ -37,10 +36,16 @@ const ClosingLine = ({ basics }) => (
   </section>
 );
 
+// The line that stands in the footer's place while the last screen is held and its sentence is
+// not whole yet. It is for the eye only: the footer itself is there for a screen reader all along
 const Foot = ({ basics }) => (
   <footer className="foot">
     <span>© {new Date().getFullYear()} Niko Muukkonen / Laveez</span>
     <ProfileLinks profiles={basics.profiles} />
+    <p className="foot-cue" aria-hidden="true">
+      <Icon name="arrow-downward" />
+      Keep scrolling
+    </p>
   </footer>
 );
 
@@ -49,8 +54,10 @@ const Cv = ({ resume }) => {
   const { basics } = resume;
   const current = useCurrentSection();
   const mainRef = useRef(null);
+  const finaleRef = useRef(null);
   useHashOnLoad();
   useArrivals(mainRef, useMotionOn());
+  useInView(finaleRef);
 
   return (
     <div className="cv">
@@ -62,7 +69,7 @@ const Cv = ({ resume }) => {
           <div className="section-body">
             <h1 className="name intro-name">{basics.name}</h1>
             <p className="label"><span>{basics.label}</span></p>
-            <p className="intro-lead">{headline(basics)}</p>
+            <p className="intro-lead"><Lead basics={basics} /></p>
             <ul className="key-skills">
               {basics.keySkills.map(skill => <li key={skill.text}>{skill.text}</li>)}
             </ul>
@@ -70,7 +77,7 @@ const Cv = ({ resume }) => {
         </section>
         <Sections resume={resume} />
         {/* The last screen stands still while the scroll goes on: a tall track, and a stage pinned in it */}
-        <section className="finale">
+        <section className="finale" ref={finaleRef}>
           <div className="finale-pin">
             <ClosingLine basics={basics} />
             <Foot basics={basics} />

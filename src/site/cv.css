@@ -535,8 +535,67 @@
 }
 
 .site[data-motion='on']:not([data-finale='free']) .finale .foot {
+  position: relative;
   margin-top: 0;
   padding-bottom: 40px;
+}
+
+/* On the held screen only the sentence shows at first. The button and the footer come in once the
+   sentence is whole, which is at the very end of the page (the dust engine sets data-whole).
+   Until then a line in the footer's place says that the scroll goes on: a screen on which
+   scrolling seems to do nothing reads as the end of the page. A footer link reached with the
+   keyboard shows the footer at once */
+.site .foot-cue {
+  display: none;
+}
+
+.site .finale :is(.actions, .foot > *) {
+  transition: opacity 0.45s ease-out, transform 0.45s var(--ease-out);
+}
+
+.site .finale .foot {
+  transition: border-color 0.45s ease-out;
+}
+
+.site[data-motion='on']:not([data-finale='free']) .foot-cue {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font: 700 var(--fs-meta) / 1.2 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+}
+
+.site[data-motion='on']:not([data-finale='free']) .finale:not([data-whole], :focus-within) .foot {
+  border-color: transparent;
+}
+
+.site[data-motion='on']:not([data-finale='free']) .finale:not([data-whole], :focus-within) :is(.actions, .foot > :not(.foot-cue)) {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.site[data-motion='on']:not([data-finale='free']) .finale:not([data-whole], :focus-within) .foot-cue {
+  opacity: 1;
+}
+
+.site .foot-cue .icon {
+  font-size: 1.125rem;
+}
+
+/* The arrow nudges only while the cue is there to be seen */
+.site .finale[data-in-view]:not([data-whole], :focus-within) .foot-cue .icon {
+  animation: cue-nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes cue-nudge {
+  50% { transform: translateY(4px); }
 }
 
 /* Not held, in a window too short for it: the end of the page takes less room */
@@ -547,6 +606,183 @@
 .site[data-finale='free'] .foot {
   margin-top: 64px;
   padding-bottom: 40px;
+}
+
+/* ---------- the menu of a narrow window ---------- */
+
+.site .menu-button {
+  display: none;
+}
+
+/* Three lines that turn into a cross while the menu is open */
+.site .menu-icon {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 14px;
+}
+
+.site .menu-icon span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.28s var(--ease-out), opacity 0.15s;
+}
+
+.site .menu-icon span:nth-child(2) {
+  top: 6px;
+}
+
+.site .menu-icon span:nth-child(3) {
+  top: 12px;
+}
+
+.site .menu-button[aria-expanded='true'] .menu-icon span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.site .menu-button[aria-expanded='true'] .menu-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.site .menu-button[aria-expanded='true'] .menu-icon span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* A veil over the page under the open menu: a press on it closes the menu, and a finger on it
+   does not scroll the page away under the menu */
+.site .menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--veil);
+  touch-action: none;
+  animation: menu-veil 0.25s ease-out both;
+}
+
+.site .menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  max-height: calc(100svh - 57px);
+  padding: 4px 20px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--bg);
+  animation: menu-in 0.3s var(--ease-out) both;
+}
+
+@keyframes menu-veil {
+  from { opacity: 0; }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.site .menu-list li {
+  border-bottom: 1px solid var(--rule);
+  animation: rise-in 0.4s var(--ease-out) both;
+  animation-delay: calc(50ms + var(--i) * 35ms);
+}
+
+.site .menu-link {
+  position: relative;
+  display: block;
+  padding: 15px 0 15px 22px;
+  font: 800 1.375rem / 1.15 var(--font-display);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* The section being read gets the grain of the pointer in front of its name */
+.site .menu-link[aria-current]::before {
+  position: absolute;
+  top: calc(15px + 0.575em - 5px);
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #111;
+  background: var(--accent);
+  content: '';
+}
+
+/* A name as its heading on the page: an outline, and a lime copy on top that covers as much of
+   it as the section has been read. Both copies have the same box, so they break alike */
+.site .menu-text {
+  position: relative;
+  display: inline-block;
+}
+
+.site .menu-outline {
+  color: var(--bg);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px var(--ink-3);
+}
+
+.site .menu-fill {
+  position: absolute;
+  inset: 0;
+  color: var(--accent);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px var(--accent);
+  /* The cut reaches 0.3em past the box on every side, for the outline of the type and the
+     highlighter of the light theme, and closes to nothing where nothing has been read */
+  clip-path: inset(-0.3em calc((1 - var(--filled)) * (100% + 0.6em) - 0.3em) -0.3em -0.3em);
+  animation: menu-fill 0.6s var(--ease-out) both;
+  animation-delay: calc(180ms + var(--i) * 35ms);
+}
+
+@keyframes menu-fill {
+  from { clip-path: inset(-0.3em calc(100% + 0.3em) -0.3em -0.3em); }
+}
+
+.site[data-theme='light'] .menu-outline {
+  -webkit-text-stroke: 2px var(--ink);
+}
+
+.site[data-theme='light'] .menu-fill {
+  background: var(--accent);
+  box-shadow: 0.2em 0 0 var(--accent), -0.2em 0 0 var(--accent);
+  color: #141414;
+  -webkit-text-stroke: 2px #141414;
+}
+
+.site .menu-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.site .menu-switches {
+  display: none;
+  gap: 8px;
+}
+
+/* From here up the bar itself has the Download button, and the menu is the sections alone */
+@media (min-width: 641px) {
+  .site .menu-foot {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .site .menu,
+  .site .menu-backdrop {
+    display: none;
+  }
 }
 
 /* ---------- narrower windows ---------- */
@@ -638,6 +874,34 @@
     scroll-margin-top: -31px;
   }
 
+  /* One row that stays: the way back, the name, the tools and the menu button. The strip of
+     section links is gone: its place is under the bar, where every heading is pinned, so the
+     name of the section would stand there twice. The links are in the menu */
+  .site .bar {
+    top: 0;
+  }
+
+  .site .bar-inner {
+    flex-wrap: nowrap;
+    height: 56px;
+  }
+
+  .site .brand {
+    height: 56px;
+  }
+
+  .site .nav {
+    display: none;
+  }
+
+  .site .tools {
+    gap: 4px;
+  }
+
+  .site .menu-button {
+    display: inline-grid;
+  }
+
   /* The heading stays under the strip of links (57px of the bar stay in view) while its section
      is read. Its ground reaches the edges of the window and ends in a fade, so what scrolls
      under it meets no edge */
@@ -698,6 +962,11 @@
     display: none;
   }
 
+  .site .menu-foot .button-primary {
+    flex: 1;
+    justify-content: center;
+  }
+
   /* Text beside the logo would be a 286px column: the title sits beside it, the copy runs full width */
   .site .entry {
     display: block;
@@ -723,11 +992,37 @@
   }
 }
 
+/* The two switches do not fit beside the name: they move into the menu */
+@media (max-width: 374px) {
+  .site .tools > .icon-button:not(.menu-button) {
+    display: none;
+  }
+
+  .site .menu-switches {
+    display: flex;
+  }
+}
+
 /* ---------- on paper ---------- */
 
 @media print {
   .site .bar {
     position: static;
+  }
+
+  .site .menu,
+  .site .menu-backdrop,
+  .site .foot-cue {
+    display: none !important;
+  }
+
+  .site .finale :is(.actions, .foot > *) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .site .finale .foot {
+    border-color: var(--rule) !important;
   }
 
   .site .section-side {

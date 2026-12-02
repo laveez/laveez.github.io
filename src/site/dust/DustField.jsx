@@ -105,6 +105,15 @@ const DustField = ({ onCv = false }) => {
     // it is at no one place on the page: the dust keeps clear of where it is, frame by frame
     let held = [];
     let pinned = [];
+    // The end of the held screen: its button and footer show only once the sentence is whole, and
+    // until then a line in the footer's place says that the scroll goes on. `ended` is how far in
+    // they are (0 to 1): the dust keeps clear of each as much as it shows
+    let lastScreen = null;
+    let lastThings = [];
+    let cue = null;
+    let sentence = null;
+    let whole = false;
+    let ended = 0;
     // Whether the last screen stands still while the scroll goes on, and the scroll position from
     // which it does. From there on the page does not move for the eye, so the dust must not
     // either: it takes the scroll as stopped there
@@ -135,6 +144,13 @@ const DustField = ({ onCv = false }) => {
       for (const [ element, up ] of flips) element.toggleAttribute('data-up', up === 1);
       writes.length = 0;
       flips.length = 0;
+      if (sentence) {
+        const now = sentence.units.every(unit => unit.wipe === 1);
+        if (now !== whole) {
+          whole = now;
+          lastScreen.toggleAttribute('data-whole', whole);
+        }
+      }
     };
     // The lime grains of a frame are drawn together after the others, with one change of colour
     let limes = new Float32Array(5 * 4096);
@@ -157,10 +173,23 @@ const DustField = ({ onCv = false }) => {
       for (const box of pinned) {
         const dx = Math.max(box.left - x, 0, x - box.right);
         const dy = Math.max(box.top - y, 0, y - box.bottom);
-        clear *= smooth(6, 46, Math.hypot(dx, dy));
+        clear *= 1 - box.weight * (1 - smooth(6, 46, Math.hypot(dx, dy)));
       }
 
       return clear;
+    };
+    // To whole pixels: at the very end of the page the pinned screen sits a twentieth of a pixel
+    // higher, and the dust around it must not flicker for that
+    const boxOf = (thing, weight) => {
+      const box = thing.getBoundingClientRect();
+
+      return {
+        left: Math.round(box.left),
+        right: Math.round(box.right),
+        top: Math.round(box.top),
+        bottom: Math.round(box.bottom),
+        weight,
+      };
     };
     // How far the dust leans with the pointer: the near grains one way, the far ones the other
     const lean = () => [
@@ -208,18 +237,10 @@ const DustField = ({ onCv = false }) => {
       const [ leanX, leanY ] = lean();
       const reach = LOOK.reach;
       const under = LOOK.under / 100;
-      // To whole pixels: at the very end of the page the pinned screen sits a twentieth of a pixel
-      // higher, and the dust around it must not flicker for that
-      pinned = held.map(thing => {
-        const box = thing.getBoundingClientRect();
-
-        return {
-          left: Math.round(box.left),
-          right: Math.round(box.right),
-          top: Math.round(box.top),
-          bottom: Math.round(box.bottom),
-        };
-      }).filter(box => box.bottom > 0 && box.top < tall);
+      pinned = held.map(thing => boxOf(thing, 1));
+      if (ended > 0.01) pinned.push(...lastThings.map(thing => boxOf(thing, ended)));
+      if (cue && ended < 0.99) pinned.push(boxOf(cue, 1 - ended));
+      pinned = pinned.filter(box => box.bottom > 0 && box.top < tall);
 
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.clearRect(0, 0, wide, tall);
@@ -564,6 +585,7 @@ const DustField = ({ onCv = false }) => {
           () => (before - track.getBoundingClientRect().top) / Math.max(1, before + track.offsetHeight - tall - 4) :
           () => (window.scrollY - from) / Math.max(1, crossing),
       }));
+      if (holds) sentence = builds.at(-1);
     };
 
     // The page as dust: places in the ink that is in the window right now, [ x, y, lime ] each
@@ -792,6 +814,9 @@ const DustField = ({ onCv = false }) => {
       // This comes before anything is measured: it changes how tall the page is
       const track = root.querySelector('.finale');
       holds = false;
+      sentence = null;
+      whole = false;
+      track?.removeAttribute('data-whole');
       if (track && motionOn) {
         delete page.dataset.finale;
         track.style.setProperty('--virtual', `${Math.round(tall * LOOK.virtual)}px`);
@@ -808,10 +833,10 @@ const DustField = ({ onCv = false }) => {
       const contentBox = content.getBoundingClientRect();
       const pad = onCv ? parseFloat(getComputedStyle(content).paddingLeft) : 0;
       column = [ contentBox.left + pad, contentBox.right - pad ];
-      held = [
-        ...root.querySelectorAll('.heading'),
-        ...holds ? root.querySelectorAll('.finale .button, .finale .foot > *') : [],
-      ];
+      held = [ ...root.querySelectorAll('.heading') ];
+      lastScreen = track;
+      lastThings = holds ? [ ...root.querySelectorAll('.finale .button, .finale .foot > :not(.foot-cue)') ] : [];
+      cue = holds ? root.querySelector('.foot-cue') : null;
 
       // The ink of the page, without what stands still in the window
       const skip = [ '.section-side', holds ? '.finale' : null ].filter(Boolean).join(', ');
@@ -856,8 +881,11 @@ const DustField = ({ onCv = false }) => {
         feel.y = watch.input.y;
       }
 
+      const end = whole ? 1 : 0;
+      ended = settleTo(ended, end, elapsed, 0.12, 1.5);
+
       const restless = frame(elapsed);
-      const busy = restless || leaving || arriving;
+      const busy = restless || leaving || arriving || ended !== end || whole !== Boolean(end);
       quiet = trail === scroll && drift === 0 && settled && !busy ? quiet + 1 : 0;
 
       return quiet < 4;

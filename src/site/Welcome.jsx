@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { RESUME_PDF } from '../components/common/enums.js';
 import DustField from './dust/DustField.jsx';
-import { headline, placeOf } from './content.js';
+import { placeOf } from './content.js';
 import Icon from './Icon.jsx';
-import { MotionToggle, ProfileLinks, RiseName, ThemeToggle, WordsIn } from './parts.jsx';
+import { Lead, MotionToggle, ProfileLinks, RiseName, ThemeToggle } from './parts.jsx';
 
 // The front page: one full screen with the name, who that is, and the two ways on
 const Welcome = ({ resume }) => {
@@ -24,7 +24,7 @@ const Welcome = ({ resume }) => {
           </div>
           <div className="hero-copy">
             <p className="label"><span>{basics.label}</span></p>
-            <p className="hero-lead"><WordsIn text={headline(basics)} /></p>
+            <p className="hero-lead"><Lead basics={basics} wordByWord /></p>
           </div>
           <div className="hero-side">
             <div className="actions">

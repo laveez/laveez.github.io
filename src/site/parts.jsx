@@ -7,34 +7,43 @@ import { jumpTo, useMarker } from './hooks.js';
 import Icon from './Icon.jsx';
 import { MotionContext, ThemeContext, useMotionOn } from './state.js';
 
-export const ThemeToggle = () => {
+// A switch as a round icon button, or with its name written out (in the menu of a narrow window)
+const Switch = ({ icon, label, labelled, onClick }) => (
+  <button
+    type="button"
+    className={labelled ? 'button button-small' : 'icon-button'}
+    onClick={onClick}
+    aria-label={labelled ? undefined : label}
+  >
+    <Icon name={icon} />
+    {labelled && label}
+  </button>
+);
+
+export const ThemeToggle = ({ labelled = false }) => {
   const { darkTheme, toggleTheme } = useContext(ThemeContext);
 
   return (
-    <button
-      type="button"
-      className="icon-button"
+    <Switch
+      icon={darkTheme ? 'light-mode' : 'dark-mode'}
+      label={darkTheme ? 'Light mode' : 'Dark mode'}
+      labelled={labelled}
       onClick={toggleTheme}
-      aria-label={darkTheme ? 'Light mode' : 'Dark mode'}
-    >
-      <Icon name={darkTheme ? 'light-mode' : 'dark-mode'} />
-    </button>
+    />
   );
 };
 
 // Anything that moves by itself for more than five seconds needs a way to stop it
-export const MotionToggle = () => {
+export const MotionToggle = ({ labelled = false }) => {
   const { motionOn, toggleMotion } = useContext(MotionContext);
 
   return (
-    <button
-      type="button"
-      className="icon-button"
+    <Switch
+      icon={motionOn ? 'pause' : 'play'}
+      label={motionOn ? 'Pause motion' : 'Play motion'}
+      labelled={labelled}
       onClick={toggleMotion}
-      aria-label={motionOn ? 'Pause motion' : 'Play motion'}
-    >
-      <Icon name={motionOn ? 'pause' : 'play'} />
-    </button>
+    />
   );
 };
 
@@ -152,13 +161,28 @@ export const RiseName = ({ name, className }) => {
   );
 };
 
-// Running text that arrives word by word
-export const WordsIn = ({ text }) => text.split(' ').map((word, index) => (
+// Running text that arrives word by word; `from` is how many words came before it
+const WordsIn = ({ text, from = 0 }) => text.split(' ').map((word, index) => (
   <Fragment key={index}>
-    <span className="word" style={{ '--i': index }}>{word}</span>
+    <span className="word" style={{ '--i': from + index }}>{word}</span>
     {' '}
   </Fragment>
 ));
+
+// The intro under the name: the summary, and its closing line a shade stronger. On the welcome
+// page it arrives word by word
+export const Lead = ({ basics, wordByWord = false }) => {
+  if (!wordByWord) return <>{basics.summary} <strong className="lead-close">{basics.tagline}</strong></>;
+
+  return (
+    <>
+      <WordsIn text={basics.summary} />
+      <strong className="lead-close">
+        <WordsIn text={basics.tagline} from={basics.summary.split(' ').length} />
+      </strong>
+    </>
+  );
+};
 
 // Every letter in a cell of its own, to rise in from below it. Words stay whole
 export const Letters = ({ text }) => text.split(' ').map((word, index) => (
