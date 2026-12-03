@@ -67,7 +67,7 @@ const Welcome = ({ resume }) => {
         <RiseName name={basics.name} className="hero-name" />
         <div className="hero-grid">
           <div className="hero-photo photo">
-            <img src={basics.image} alt={`${basics.name}'s profile`} />
+            <img src={basics.welcomeImage} alt={`${basics.name}'s profile`} />
           </div>
           <div className="hero-copy">
             <p className="label"><span>{basics.label}</span></p>
