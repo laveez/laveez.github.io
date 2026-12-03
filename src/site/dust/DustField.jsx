@@ -75,6 +75,11 @@ const scattered = (image, most, firstStep, take) => {
   }
 };
 
+// The height the dust works with: its canvas's, which the stylesheet sets to the window with a phone
+// browser's bars hidden. That height stays put while the bars slide in and out, where the window's
+// own (innerHeight) changes and would set off a new layout of the whole page each time
+const heightOf = canvas => canvas.clientHeight || window.innerHeight;
+
 const DustField = ({ onCv = false }) => {
   const airRef = useRef(null);
   const topRef = useRef(null);
@@ -124,6 +129,9 @@ const DustField = ({ onCv = false }) => {
     let drawnAbove = false;
     let leaving = null;
     let arriving = null;
+    // The site's opening: the dust gathering into the name, while the page waits under the veil
+    let opening = null;
+    let nameLabel = null;
     // The scroll as the dust follows it: with the page, or a little behind it if LOOK.glide says so
     let trail = 0;
     let lastTrail = 0;
@@ -774,14 +782,236 @@ const DustField = ({ onCv = false }) => {
       if (share >= 0.6 && !arriving.shown) {
         arriving.shown = true;
         delete page.dataset.passage;
+        if (page.dataset.intro) unveil();
       }
       if (share >= 1) arriving = null;
+    };
+
+    // ---------- the opening ----------
+    // Timing, in seconds from when the fonts are in. The grains set out by where they land in the
+    // name (the left first) and fly GATHER_FLIGHT each; the solid name grows over them from the
+    // left from WIPE_AT; at RELEASE the name breaks into its grains, and the passage carries them
+    // into the page
+    const GATHER_SPREAD = 0.3;
+    const GATHER_FLIGHT = 0.6;
+    const WIPE_AT = 0.72;
+    const WIPE_TIME = 0.42;
+    const RELEASE = 1.25;
+
+    const unveil = () => {
+      if (page.dataset.intro === 'reveal') return;
+      page.dataset.intro = 'reveal';
+      setTimeout(() => {
+        if (page.dataset.intro === 'reveal') delete page.dataset.intro;
+        nameLabel?.remove();
+        nameLabel = null;
+      }, 500);
+    };
+
+    // The page's own name, which the opening's name turns into: the large name on the welcome page,
+    // the name at the top of the CV. Only while it is in the window (a CV opened at a section has it
+    // above), and as the lines it is set in, so that the opening's name can be set alike
+    const nameOnPage = () => {
+      const target = root.querySelector(onCv ? '.intro .name' : '.hero-name');
+      if (!target) return null;
+      const box = target.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > tall) return null;
+      const words = target.querySelectorAll('.name-line').length > 0 ?
+        [ ...target.querySelectorAll('.name-line') ].map(line => ({ text: line.textContent, top: line.offsetTop })) :
+        target.textContent.trim().split(/\s+/).map((text, index, all) => {
+          const range = document.createRange();
+          const node = target.firstChild;
+          const at = all.slice(0, index).join(' ').length + (index > 0 ? 1 : 0);
+          range.setStart(node, at);
+          range.setEnd(node, at + text.length);
+
+          return { text, top: Math.round(range.getBoundingClientRect().top) };
+        });
+      const lines = [];
+      for (const word of words) {
+        if (lines.length > 0 && lines.at(-1).top === word.top) lines.at(-1).text += ` ${word.text}`;
+        else lines.push({ ...word });
+      }
+      const style = getComputedStyle(target);
+      const size = parseFloat(style.fontSize);
+
+      return {
+        box,
+        size,
+        lines: lines.map(line => line.text),
+        letterSpacing: parseFloat(style.letterSpacing) / size || 0,
+        lineHeight: parseFloat(style.lineHeight) / size || 0.92,
+        // Letters in boxes of their own (the welcome page's name) are not kerned against each other
+        kerning: target.querySelector('.name-letter') ? 'none' : 'auto',
+      };
+    };
+
+    // The name in the middle of the window, set in the lines and spacing of the page's own name, as
+    // large as fits
+    const placeName = target => {
+      const name = (root.querySelector('.hero-name')?.getAttribute('aria-label') ??
+        root.querySelector('.intro .name')?.textContent ?? '').trim();
+      const label = document.createElement('p');
+      label.className = 'opening-name';
+      label.setAttribute('aria-hidden', 'true');
+      for (const [ index, line ] of (target?.lines ?? [ name ]).entries()) {
+        if (index > 0) label.append(document.createElement('br'));
+        label.append(line);
+      }
+      if (target) {
+        label.style.letterSpacing = `${target.letterSpacing}em`;
+        label.style.lineHeight = String(target.lineHeight);
+        label.style.fontKerning = target.kerning;
+        label.style.textAlign = 'left';
+      }
+      label.style.fontSize = '100px';
+      page.appendChild(label);
+      const size = Math.min(100 * wide * 0.86 / label.offsetWidth, 100 * tall * 0.34 / label.offsetHeight, 160);
+      label.style.fontSize = `${size}px`;
+      label.style.left = `${Math.round((wide - label.offsetWidth) / 2)}px`;
+      label.style.top = `${Math.round((tall - label.offsetHeight) / 2)}px`;
+      label.style.setProperty('--wipe', '0');
+
+      return label;
+    };
+
+    // The name moves and grows into the page's own name (First, Last, Invert, Play): it is set where
+    // and as large as that name, drawn back where it stood with a transform, and the transform eases
+    // away. It ends untransformed, so the text is sharp when it lands
+    const MORPH = 0.62;
+    const morphName = target => {
+      const first = nameLabel.getBoundingClientRect();
+      nameLabel.style.fontSize = `${target.size}px`;
+      nameLabel.style.left = `${target.box.left}px`;
+      nameLabel.style.top = `${target.box.top}px`;
+      const last = nameLabel.getBoundingClientRect();
+      nameLabel.style.transformOrigin = '0 0';
+      nameLabel.style.transform =
+        `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${first.width / last.width})`;
+      nameLabel.getBoundingClientRect();
+      nameLabel.style.transition = `transform ${MORPH}s cubic-bezier(0.7, 0, 0.2, 1)`;
+      nameLabel.style.transform = 'none';
+    };
+
+    const startOpening = () => {
+      const here = sampleWindow();
+      const target = nameOnPage();
+      nameLabel = placeName(target);
+      const box = nameLabel.getBoundingClientRect();
+      const view = { left: 0, top: 0, width: wide, height: tall };
+      const image = drawInk(view, [ nameLabel ], page, { scale: 1, glyphsFrom: 0 });
+      const step = Math.min(5, Math.max(2, Math.round(parseFloat(nameLabel.style.fontSize) / 34)));
+      const points = scattered(image, 5000, step, (list, x, y) => list.push(x, y));
+      const count = points.length / 2;
+      const grains = new Float32Array(count * 7);
+      for (let index = 0; index < count; index += 1) {
+        const x = points[index * 2];
+        const y = points[index * 2 + 1];
+        grains.set([
+          wide * (grain(index, 95) * 1.3 - 0.15),
+          tall * (grain(index, 96) * 1.3 - 0.15),
+          x,
+          y,
+          // It sets out by where it lands: the left of the name first
+          GATHER_SPREAD * (x - box.left) / Math.max(1, box.width) + 0.12 * grain(index, 97),
+          (grain(index, 98) - 0.5) * 2,
+          darkTheme && grain(index, 99) < 0.2 ? 1 : 0,
+        ], index * 7);
+      }
+      opening = { clock: 0, grains, box, here, target, size: parseFloat(nameLabel.style.fontSize) };
+    };
+
+    const drawOpening = elapsed => {
+      opening.clock += elapsed;
+      const { clock, grains, box } = opening;
+      if (opening.moving) {
+        // The name is on its way into the page; the dust bursts out of it once it has nearly landed
+        if (clock < RELEASE + MORPH * 0.8) return;
+        burst();
+        return;
+      }
+      const wipe = eased(clamp((clock - WIPE_AT) / WIPE_TIME));
+      const front = box.left + wipe * box.width;
+      nameLabel.style.setProperty('--wipe', wipe.toFixed(4));
+      for (const lime of [ 0, 1 ]) {
+        above.fillStyle = lime ? LIME : ink;
+        for (let at = 0; at < grains.length; at += 7) {
+          if (grains[at + 6] !== lime) continue;
+          const share = clamp((clock - grains[at + 4]) / GATHER_FLIGHT);
+          if (share <= 0) continue;
+          const toX = grains[at + 2];
+          // Under the solid name by now: nothing to draw
+          if (toX < front - 1) continue;
+          const gone = eased(share);
+          const fromX = grains[at];
+          const fromY = grains[at + 1];
+          const toY = grains[at + 3];
+          const swerve = Math.sin(gone * Math.PI) * grains[at + 5];
+          above.globalAlpha = Math.min(1, share * 4) * (0.5 + 0.5 * gone);
+          above.fillRect(
+            Math.round(fromX + (toX - fromX) * gone - (toY - fromY) / 4 * swerve),
+            Math.round(fromY + (toY - fromY) * gone + (toX - fromX) / 9 * swerve), 2, 2,
+          );
+        }
+      }
+      drawnAbove = true;
+      if (clock < RELEASE) return;
+
+      // The name moves into its place on the page, and the dust bursts out of it there. Where the
+      // page's name is not in the window, the name breaks into the dust where it stands
+      if (opening.target) {
+        morphName(opening.target);
+        opening.moving = true;
+        return;
+      }
+      burst();
+    };
+
+    // The grains of the name, from where the name stands now, fly into the page
+    const burst = () => {
+      const { grains, box, target, size } = opening;
+      // Set in the same lines and spacing, the name at the page's size is the same shape scaled
+      const scale = target ? target.size / size : 1;
+      const left = target ? target.box.left : box.left;
+      const topEdge = target ? target.box.top : box.top;
+      const from = new Float32Array(grains.length / 7 * 3);
+      for (let at = 0, to = 0; at < grains.length; at += 7, to += 3) {
+        from[to] = left + (grains[at + 2] - box.left) * scale;
+        from[to + 1] = topEdge + (grains[at + 3] - box.top) * scale;
+        from[to + 2] = grains[at + 6];
+      }
+      if (!target) {
+        nameLabel.remove();
+        nameLabel = null;
+      }
+      arriving = {
+        data: pairUp(from, opening.here),
+        air: pairAir(new Float32Array(0), catchAir(), from, opening.here),
+        clock: 0,
+      };
+      opening = null;
+    };
+
+    // A press, a key or a scroll ends the opening at once: the page shows and the dust settles
+    const skipOpening = () => {
+      if (!page.dataset.intro || page.dataset.intro === 'reveal') return;
+      opening = null;
+      arriving = null;
+      nameLabel?.remove();
+      nameLabel = null;
+      above.clearRect(0, 0, wide, tall);
+      drawnAbove = false;
+      unveil();
+      wake();
     };
 
     const frame = elapsed => {
       if (arriving) {
         arriving.clock += elapsed;
         drawAirArriving();
+      } else if (opening) {
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.clearRect(0, 0, air.width, air.height);
       } else {
         drawAir();
       }
@@ -789,9 +1019,10 @@ const DustField = ({ onCv = false }) => {
       drawnAbove = false;
       let restless = false;
       for (const build of builds) {
-        if (drawBuild(build, elapsed, Boolean(leaving || arriving))) restless = true;
+        if (drawBuild(build, elapsed, Boolean(leaving || arriving || opening))) restless = true;
       }
       if (leaving) drawLeaving(elapsed);
+      if (opening) drawOpening(elapsed);
       if (arriving) drawArriving();
       flush();
 
@@ -801,7 +1032,7 @@ const DustField = ({ onCv = false }) => {
     const layout = () => {
       if (root.offsetWidth === 0) return;
       wide = root.offsetWidth;
-      tall = window.innerHeight;
+      tall = heightOf(air);
       ratio = ratioFor(wide, tall);
       air.width = Math.round(wide * ratio);
       air.height = Math.round(tall * ratio);
@@ -844,7 +1075,7 @@ const DustField = ({ onCv = false }) => {
       map = distancesTo(drawInk(root.getBoundingClientRect(), roots, page, { skip }));
       kept = new Map();
       makeBuilds();
-      laid = `${root.offsetWidth}x${root.offsetHeight}x${window.innerHeight}`;
+      laid = layoutKey();
     };
 
     const loop = frameLoop(elapsed => {
@@ -885,7 +1116,7 @@ const DustField = ({ onCv = false }) => {
       ended = settleTo(ended, end, elapsed, 0.12, 1.5);
 
       const restless = frame(elapsed);
-      const busy = restless || leaving || arriving || ended !== end || whole !== Boolean(end);
+      const busy = restless || leaving || arriving || opening || ended !== end || whole !== Boolean(end);
       quiet = trail === scroll && drift === 0 && settled && !busy ? quiet + 1 : 0;
 
       return quiet < 4;
@@ -912,8 +1143,16 @@ const DustField = ({ onCv = false }) => {
       wake();
     };
 
+    const contentOf = () => root.querySelector(onCv ? '.main' : '.hero');
+    const layoutKey = () => {
+      const content = contentOf();
+
+      const page = `${root.offsetWidth}x${root.offsetHeight}x${heightOf(air)}`;
+
+      return `${page}:${content?.offsetWidth}x${content?.offsetHeight}`;
+    };
     const relayout = () => {
-      if (!mounted || laid === `${root.offsetWidth}x${root.offsetHeight}x${window.innerHeight}`) return;
+      if (!mounted || laid === layoutKey()) return;
       layout();
       frame(0);
       if (motionOn) wake();
@@ -946,11 +1185,38 @@ const DustField = ({ onCv = false }) => {
     }
     if (!arriving) delete page.dataset.passage;
     document.fonts.ready.then(() => {
-      if (mounted) sizeObserver.observe(root);
+      if (!mounted) return;
+      sizeObserver.observe(root);
+      if (contentOf()) sizeObserver.observe(contentOf());
     });
+
+    // The opening waits for the fonts: the name is set in the display font, and the page's ink, which
+    // the dust flies into, is where its letters will be. If the fonts never come, the page shows
+    const intro = page.dataset.intro;
+    let fallback = 0;
+    const open = () => {
+      if (!mounted || page.dataset.intro !== intro) return;
+      clearTimeout(fallback);
+      layout();
+      startOpening();
+      frame(0);
+      wake();
+    };
+    const skipEvents = [ 'pointerdown', 'keydown', 'wheel', 'touchstart' ];
+    if (intro && motionOn) {
+      if (document.fonts.status === 'loaded') open();
+      else document.fonts.ready.then(open);
+      fallback = setTimeout(() => {
+        if (page.dataset.intro === intro) unveil();
+      }, 4000);
+      skipEvents.forEach(type => window.addEventListener(type, skipOpening, { capture: true, passive: true }));
+    }
 
     return () => {
       mounted = false;
+      clearTimeout(fallback);
+      skipEvents.forEach(type => window.removeEventListener(type, skipOpening, { capture: true }));
+      nameLabel?.remove();
       loop.stop();
       watch.stop();
       sizeObserver.disconnect();

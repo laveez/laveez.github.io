@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { takeOpening } from './dust/opening.js';
 import { comesThroughDust } from './dust/passage.js';
 import { MotionContext, prefersReducedMotion, ThemeContext } from './state.js';
 import './site.css';
@@ -9,9 +10,11 @@ import './cv.css';
 const GROUND = { dark: '#141414', light: '#FFFFFF' };
 
 // One page of the site. `data-passage` hides it while the dust of the page before it is still on
-// its way here, and `data-came` tells its entrances not to play on top of that
+// its way here; `data-intro` lays a veil over it while the site opens (DustField.jsx plays both);
+// and `data-came` tells its own entrances not to play on top of either
 const Page = ({ darkTheme, motionOn, children }) => {
   const [ throughDust ] = useState(comesThroughDust);
+  const [ intro ] = useState(() => throughDust ? undefined : takeOpening(motionOn));
 
   return (
     <div
@@ -19,8 +22,10 @@ const Page = ({ darkTheme, motionOn, children }) => {
       data-theme={darkTheme ? 'dark' : 'light'}
       data-motion={motionOn ? 'on' : 'off'}
       data-passage={throughDust ? 'in' : undefined}
-      data-came={throughDust ? 'dust' : undefined}
+      data-intro={intro}
+      data-came={throughDust || intro ? 'dust' : undefined}
     >
+      {intro && <button type="button" className="intro-skip">Skip intro</button>}
       {children}
     </div>
   );
