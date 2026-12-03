@@ -13,7 +13,7 @@
 The source of [laveez.github.io](https://laveez.github.io/): a welcome page, a one-page CV with a dust animation drawn on canvas, and a PDF of the CV, all from one JSON file.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Node.js 22.12+](https://img.shields.io/badge/Node.js-22.12%2B-brightgreen?style=flat-square)](https://nodejs.org)
+[![Node.js 22.22+ or 24.15+](https://img.shields.io/badge/Node.js-22.22%2B%20%7C%2024.15%2B-brightgreen?style=flat-square)](https://nodejs.org)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square)](https://react.dev)
 
 </div>
