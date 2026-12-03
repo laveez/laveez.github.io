@@ -28,7 +28,7 @@ const Page = ({ darkTheme, motionOn, children }) => {
       data-came={came ? 'dust' : undefined}
     >
       {intro && <button type="button" className="intro-skip">Skip intro</button>}
-      <CameThroughDustContext.Provider value={came}>{children}</CameThroughDustContext.Provider>
+      <CameThroughDustContext value={came}>{children}</CameThroughDustContext>
     </div>
   );
 };
@@ -41,20 +41,20 @@ const Site = () => {
   const [ motionOn, setMotionOn ] = useState(() => !prefersReducedMotion());
   // The pause switch builds the page anew (see below), the switch itself with it: the new switch
   // gets the focus the old one had, or the menu button where the switch is inside the menu
-  const switchHadFocus = useRef(false);
+  const switchHadFocusRef = useRef(false);
   const theme = useMemo(() => ({ darkTheme, toggleTheme: () => setDarkTheme(dark => !dark) }), [ darkTheme ]);
   const motion = useMemo(() => ({
     motionOn,
     toggleMotion: () => {
-      switchHadFocus.current = document.activeElement?.matches('[data-motion-switch]') ?? false;
+      switchHadFocusRef.current = document.activeElement?.matches('[data-motion-switch]') ?? false;
       setMotionOn(on => !on);
     },
   }), [ motionOn ]);
   useHashOnArrival();
 
   useEffect(() => {
-    if (!switchHadFocus.current) return;
-    switchHadFocus.current = false;
+    if (!switchHadFocusRef.current) return;
+    switchHadFocusRef.current = false;
     [ ...document.querySelectorAll('[data-motion-switch], .menu-button') ]
       .find(element => element.getClientRects().length > 0)
       ?.focus();
@@ -76,15 +76,15 @@ const Site = () => {
   }, [ darkTheme ]);
 
   return (
-    <ThemeContext.Provider value={theme}>
-      <MotionContext.Provider value={motion}>
+    <ThemeContext value={theme}>
+      <MotionContext value={motion}>
         {/* A fresh page element for every page and every change of the pause switch, so each
             entrance plays from its start */}
         <Page key={`${pathname}-${motionOn}`} darkTheme={darkTheme} motionOn={motionOn}>
           <Outlet />
         </Page>
-      </MotionContext.Provider>
-    </ThemeContext.Provider>
+      </MotionContext>
+    </ThemeContext>
   );
 };
 

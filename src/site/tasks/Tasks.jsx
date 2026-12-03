@@ -6,6 +6,8 @@ import Icon from '../Icon.jsx';
 import { ProfileLinks } from '../parts.jsx';
 import './tasks.css';
 
+const YEAR = new Date().getFullYear();
+
 // A checklist of a hundred tasks for a student event, to tick on a phone or to print on both
 // sides of one A4 sheet
 const Tasks = () => {
@@ -41,7 +43,7 @@ const Tasks = () => {
           ))}
         </ul>
         <footer className="tasks-foot">
-          <span>© {new Date().getFullYear()} Niko Muukkonen / Laveez</span>
+          <span>© {YEAR} Niko Muukkonen / Laveez</span>
           <ProfileLinks profiles={resumeData.basics.profiles} />
           <span className="tasks-url">laveez.github.io</span>
         </footer>
