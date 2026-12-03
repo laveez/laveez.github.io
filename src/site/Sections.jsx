@@ -9,7 +9,7 @@ import { Dates, ExternalLink, Letters, Paragraphs, Terms } from './parts.jsx';
 // copies are built from the same cells, so they break into lines at the same places whatever the
 // width; the heading's name for a screen reader is given once, on the heading itself
 const Heading = ({ title }) => (
-  <h2 className="heading" aria-label={title}>
+  <h2 className="heading" aria-label={title} tabIndex={-1}>
     <span className="heading-outline" aria-hidden="true">
       <span className="ink"><Letters text={title} /></span>
     </span>
@@ -28,21 +28,26 @@ const Section = ({ id, title, children }) => (
   </section>
 );
 
-const Entry = ({ when, logo, title, org, url, children }) => (
-  <article className="entry">
-    {logo && <img className="logo" src={logo} alt="" />}
-    <div>
-      <h3 className="title">{title}</h3>
-      {org && <p className="org">{url ? <ExternalLink href={url}>{org}</ExternalLink> : org}</p>}
-      <p className="when">{when}</p>
-      {children}
-    </div>
-  </article>
-);
+// An entry under a subheading (Education, Certificates) is a level below it
+const Entry = ({ when, logo, title, org, url, level = 3, children }) => {
+  const Title = `h${level}`;
+
+  return (
+    <article className="entry">
+      {logo && <img className="logo" src={logo} alt="" />}
+      <div>
+        <Title className="title">{title}</Title>
+        {org && <p className="org">{url ? <ExternalLink href={url}>{org}</ExternalLink> : org}</p>}
+        <p className="when">{when}</p>
+        {children}
+      </div>
+    </article>
+  );
+};
 
 const ProjectEntry = ({ project }) => (
   <article className="project-entry">
-    <h3 className="title">{project.name}</h3>
+    <h4 className="title">{project.name}</h4>
     <p className="when">
       <FormattedDateRange startDate={project.startDate} endDate={project.endDate} />
       {' '}
@@ -59,7 +64,6 @@ const ProjectEntry = ({ project }) => (
   </article>
 );
 
-// The five sections of the CV: rows and typeset lists, no cards
 const Sections = ({ resume }) => {
   const { work, volunteer, education, publications, certificates, skills, languages, interests } = resume;
 
@@ -93,6 +97,7 @@ const Sections = ({ resume }) => {
               title={educationTitle(item)}
               org={item.institution}
               url={item.url}
+              level={4}
             >
               <Paragraphs text={item.summary} />
             </Entry>
@@ -108,6 +113,7 @@ const Sections = ({ resume }) => {
               title={item.name}
               org={item.publisher}
               url={item.url}
+              level={4}
             >
               <p className="copy">{item.summary}</p>
               <p className="urls"><ExternalLink href={item.urn}>{shortenUrl(item.urn)}</ExternalLink></p>
@@ -124,6 +130,7 @@ const Sections = ({ resume }) => {
               title={item.name}
               org={item.issuer}
               url={item.url}
+              level={4}
             />
           ))}
         </div>

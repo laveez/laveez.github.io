@@ -5,11 +5,12 @@ import FormattedDateRange from '../components/common/FormattedDateRange.jsx';
 import { CORE_SKILLS, SECTIONS } from './content.js';
 import { jumpTo, useMarker } from './hooks.js';
 import Icon from './Icon.jsx';
-import { MotionContext, ThemeContext, useMotionOn } from './state.js';
+import { CameThroughDustContext, MotionContext, ThemeContext, useMotionOn } from './state.js';
 
 // A switch as a round icon button, or with its name written out (in the menu of a narrow window)
-const Switch = ({ icon, label, labelled, onClick }) => (
+const Switch = ({ icon, label, labelled, onClick, ...rest }) => (
   <button
+    {...rest}
     type="button"
     className={labelled ? 'button button-small' : 'icon-button'}
     onClick={onClick}
@@ -43,6 +44,7 @@ export const MotionToggle = ({ labelled = false }) => {
       label={motionOn ? 'Pause motion' : 'Play motion'}
       labelled={labelled}
       onClick={toggleMotion}
+      data-motion-switch=""
     />
   );
 };
@@ -133,7 +135,8 @@ export const SectionNav = ({ current, lead = null }) => {
 // letters while they rise; once they stand it lets go, so a hovered letter can lift
 export const RiseName = ({ name, className }) => {
   const motionOn = useMotionOn();
-  const [ settled, setSettled ] = useState(!motionOn);
+  const cameThroughDust = useContext(CameThroughDustContext);
+  const [ settled, setSettled ] = useState(!motionOn || cameThroughDust);
   const words = name.split(' ');
   const last = words.join('').length - 1;
 

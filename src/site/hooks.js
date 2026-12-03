@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { SECTIONS } from './content.js';
 import { prefersReducedMotion } from './state.js';
 
@@ -79,6 +80,8 @@ export const jumpTo = (event, id) => {
   const start = window.scrollY;
   section.scrollIntoView({ behavior: 'instant' });
   const end = window.scrollY;
+  // The browser's own jump would have moved the keyboard's starting point there too
+  section.querySelector('.heading')?.focus({ preventScroll: true });
   if (prefersReducedMotion()) return;
 
   const glide = Math.min(Math.abs(end - start), window.innerHeight);
@@ -98,12 +101,15 @@ export const toTop = event => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
-// The browser's own jump to #section runs before React has rendered the section
-export const useHashOnLoad = () => {
+// The browser's own jump to #section runs before React has rendered the section. Once per arrival
+// at an address, so for the layout that stays (Site): the pause switch builds the page anew, and
+// that is no reason to take the reader back to the section they last picked
+export const useHashOnArrival = () => {
+  const { key } = useLocation();
   useEffect(() => {
     const id = window.location.hash.slice(1);
     if (id) document.getElementById(id)?.scrollIntoView();
-  }, []);
+  }, [ key ]);
 };
 
 // Marks an element while any of it is in the window, for what should only move while it is seen

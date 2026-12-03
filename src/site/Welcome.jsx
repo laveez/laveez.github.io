@@ -51,7 +51,6 @@ const useFitsOneScreen = ref => {
   }, [ ref ]);
 };
 
-// The front page: one full screen with the name, who that is, and the two ways on
 const Welcome = ({ resume }) => {
   const { basics } = resume;
   const pageRef = useRef(null);

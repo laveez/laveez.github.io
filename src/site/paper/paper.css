@@ -63,7 +63,7 @@ html:has(.paper) body {
 }
 
 /* Without weight, so that every rule below sets its own spacing */
-:where(.paper) :where(h1, h2, h3, p, ul, dl, dd) {
+:where(.paper) :where(h1, h2, h3, h4, p, ul, dl, dd) {
   margin: 0;
 }
 

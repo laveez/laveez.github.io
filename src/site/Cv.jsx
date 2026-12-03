@@ -2,7 +2,7 @@ import { Fragment, useRef } from 'react';
 import { RESUME_PDF } from '../components/common/enums.js';
 import DustField from './dust/DustField.jsx';
 import Bar from './Bar.jsx';
-import { useArrivals, useCurrentSection, useHashOnLoad, useInView } from './hooks.js';
+import { useArrivals, useCurrentSection, useInView } from './hooks.js';
 import Icon from './Icon.jsx';
 import { Lead, ProfileLinks } from './parts.jsx';
 import Sections from './Sections.jsx';
@@ -49,13 +49,11 @@ const Foot = ({ basics }) => (
   </footer>
 );
 
-// The CV: one scrolling page under a slim bar with the section links
 const Cv = ({ resume }) => {
   const { basics } = resume;
   const current = useCurrentSection();
   const mainRef = useRef(null);
   const finaleRef = useRef(null);
-  useHashOnLoad();
   useArrivals(mainRef, useMotionOn());
   useInView(finaleRef);
 

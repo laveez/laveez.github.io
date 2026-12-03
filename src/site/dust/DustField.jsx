@@ -1129,15 +1129,18 @@ const DustField = ({ onCv = false }) => {
 
     // A link to the other page: the page turns to dust first, and the dust goes along
     const onClick = event => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target.closest?.('a[href]');
       if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
       const to = new URL(link.href, window.location.href);
       const there = pathOf(to.pathname);
       const here = pathOf(window.location.pathname);
       if (to.origin !== window.location.origin || there === here || ![ '', '/cv' ].includes(there)) return;
+      // Before the fonts are in there is no dust to go along: the link simply goes
+      if (wide === 0) return;
       event.preventDefault();
-      if (leaving || wide === 0) return;
+      if (leaving) return;
       leaving = { points: sampleWindow(), clock: 0, to, sent: false };
       page.dataset.passage = 'out';
       wake();
@@ -1167,32 +1170,12 @@ const DustField = ({ onCv = false }) => {
     window.addEventListener('resize', relayout);
     if (motionOn) document.addEventListener('click', onClick, true);
 
-    // The letters have their shapes only once the display font is there. Coming from the other
-    // page it is, and then everything is in place before this page is painted for the first time
-    if (document.fonts.status === 'loaded') {
-      layout();
-      if (comesThroughDust() && motionOn) {
-        const here = sampleWindow();
-        arriving = {
-          data: pairUp(passage.grains, here),
-          air: pairAir(passage.air ?? new Float32Array(0), catchAir(), passage.grains, here),
-          clock: 0,
-          shown: false,
-        };
-      }
-      frame(0);
-      if (motionOn) wake();
-    }
-    if (!arriving) delete page.dataset.passage;
-    document.fonts.ready.then(() => {
-      if (!mounted) return;
-      sizeObserver.observe(root);
-      if (contentOf()) sizeObserver.observe(contentOf());
-    });
-
     // The opening waits for the fonts: the name is set in the display font, and the page's ink, which
-    // the dust flies into, is where its letters will be. If the fonts never come, the page shows
-    const intro = page.dataset.intro;
+    // the dust flies into, is where its letters will be. If the fonts never come, the page shows.
+    // A change of theme runs all of this again, also while the page fades in after its opening and
+    // while the dust of a passage lands: neither is to play a second time
+    const intro = page.dataset.intro === 'full' ? 'full' : undefined;
+    const throughDust = page.dataset.passage === 'in' && comesThroughDust();
     let fallback = 0;
     const open = () => {
       if (!mounted || page.dataset.intro !== intro) return;
@@ -1202,15 +1185,46 @@ const DustField = ({ onCv = false }) => {
       frame(0);
       wake();
     };
-    const skipEvents = [ 'pointerdown', 'keydown', 'wheel', 'touchstart' ];
-    if (intro && motionOn) {
-      if (document.fonts.status === 'loaded') open();
-      else document.fonts.ready.then(open);
-      fallback = setTimeout(() => {
-        if (page.dataset.intro === intro) unveil();
-      }, 4000);
-      skipEvents.forEach(type => window.addEventListener(type, skipOpening, { capture: true, passive: true }));
-    }
+    // A click as well: a screen reader's press on the skip button sends no pointer or key events
+    const skipEvents = [ 'pointerdown', 'keydown', 'wheel', 'touchstart', 'click' ];
+
+    // Measuring waits for the end of this commit, still before the first paint: the welcome page
+    // fits itself to the window in its own layout effect, which runs after this one (a parent's runs
+    // after its children's), and the dust is to land where the fitted page has its letters
+    queueMicrotask(() => {
+      if (!mounted) return;
+      // The letters have their shapes only once the display font is there. Coming from the other
+      // page it is, and then everything is in place before this page is painted for the first time
+      if (document.fonts.status === 'loaded') {
+        layout();
+        if (throughDust && motionOn) {
+          const here = sampleWindow();
+          arriving = {
+            data: pairUp(passage.grains, here),
+            air: pairAir(passage.air ?? new Float32Array(0), catchAir(), passage.grains, here),
+            clock: 0,
+            shown: false,
+          };
+        }
+        frame(0);
+        if (motionOn) wake();
+      }
+      if (!arriving) delete page.dataset.passage;
+      document.fonts.ready.then(() => {
+        if (!mounted) return;
+        sizeObserver.observe(root);
+        if (contentOf()) sizeObserver.observe(contentOf());
+      });
+
+      if (intro && motionOn) {
+        if (document.fonts.status === 'loaded') open();
+        else document.fonts.ready.then(open);
+        fallback = setTimeout(() => {
+          if (page.dataset.intro === intro) unveil();
+        }, 4000);
+        skipEvents.forEach(type => window.addEventListener(type, skipOpening, { capture: true, passive: true }));
+      }
+    });
 
     return () => {
       mounted = false;

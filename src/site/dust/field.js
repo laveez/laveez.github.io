@@ -1,5 +1,3 @@
-// Small tools of the dust: colours, a frame loop that sleeps, the pointer and the scroll.
-
 export const LIME = '#E7FE4D';
 
 export const inkOf = darkTheme => darkTheme ? '#F4F4F4' : '#141414';

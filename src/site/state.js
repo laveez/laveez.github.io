@@ -11,4 +11,8 @@ export const MotionContext = createContext({ motionOn: true, toggleMotion: () =>
 
 export const useMotionOn = () => useContext(MotionContext).motionOn;
 
-export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Whether the page came through the dust: its opening, or the way from the other page. Its own
+// entrances do not play then (site.css), so there is no end of them to wait for
+export const CameThroughDustContext = createContext(false);
+
+export const prefersReducedMotion =() => window.matchMedia('(prefers-reduced-motion: reduce)').matches;

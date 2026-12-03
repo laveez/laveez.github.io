@@ -38,18 +38,23 @@ const WhenOf = ({ item }) => item.dateStringOverride ?
   <Override text={item.dateStringOverride} /> :
   <Range start={item.startDate} end={item.endDate} />;
 
-// One row: when on the left, then the logo if there is one, then what
-const Row = ({ when, logo, title, org, url, children }) => (
-  <article className="paper-row">
-    <p className="paper-when">{when}</p>
-    {logo && <img className="paper-logo" src={logo} alt="" />}
-    <div className="paper-body">
-      <h3 className="paper-title">{title}</h3>
-      {org && <p className="paper-org">{url ? <PaperLink href={url}>{org}</PaperLink> : org}</p>}
-      {children}
-    </div>
-  </article>
-);
+// One row: when on the left, then the logo if there is one, then what. A row under a subheading
+// (Education, Projects) is a level below it
+const Row = ({ when, logo, title, org, url, level = 3, children }) => {
+  const Title = `h${level}`;
+
+  return (
+    <article className="paper-row">
+      <p className="paper-when">{when}</p>
+      {logo && <img className="paper-logo" src={logo} alt="" />}
+      <div className="paper-body">
+        <Title className="paper-title">{title}</Title>
+        {org && <p className="paper-org">{url ? <PaperLink href={url}>{org}</PaperLink> : org}</p>}
+        {children}
+      </div>
+    </article>
+  );
+};
 
 const Section = ({ title, children }) => (
   <section className="paper-section">
@@ -144,6 +149,7 @@ const Paper = ({ cover = false }) => {
               title={educationTitle(item)}
               org={item.institution}
               url={item.url}
+              level={4}
             >
               <Paragraphs text={item.summary} />
             </Row>
@@ -159,6 +165,7 @@ const Paper = ({ cover = false }) => {
               title={item.name}
               org={item.publisher}
               url={item.url}
+              level={4}
             >
               <p className="copy">{item.summary}</p>
               <p className="paper-urls"><PaperLink href={item.urn} /></p>
@@ -175,6 +182,7 @@ const Paper = ({ cover = false }) => {
               title={item.name}
               org={item.issuer}
               url={item.url}
+              level={4}
             >
               <p className="paper-tech">{item.category}</p>
             </Row>
@@ -219,6 +227,7 @@ const Paper = ({ cover = false }) => {
                   when={<Range start={project.startDate} end={project.endDate} />}
                   title={project.name}
                   org={project.roles.join(', ')}
+                  level={4}
                 >
                   <p className="copy">{project.description}</p>
                   <p className="paper-tech">{project.keywords.join(', ')}</p>
