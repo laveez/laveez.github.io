@@ -1,0 +1,226 @@
+/* 100 tehtävää: two columns of tasks to tick, on the site's dark ground. Printed, it is ink on
+   white and fits both sides of one A4 sheet: fifty tasks a side. */
+
+.site.tasks-page {
+  page: tasks;
+}
+
+.site .tasks {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 40px 0;
+}
+
+.site .tasks-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.site .tasks-head .back {
+  margin-left: -10px;
+}
+
+.site .tasks-title {
+  margin-right: auto;
+  font-size: clamp(1.75rem, 5vw, 3rem);
+}
+
+.site .tasks-sum {
+  color: var(--ink-2);
+  font: 700 var(--fs-meta) / 1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.site .tasks-sum strong {
+  display: inline-block;
+  min-width: 2ch;
+  margin-left: 0.4em;
+  color: var(--accent);
+  font-size: 1.9em;
+  font-variant-numeric: tabular-nums;
+  vertical-align: -0.12em;
+}
+
+.site[data-theme='light'] .tasks-sum strong {
+  color: var(--ink);
+}
+
+.site .tasks-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 48px;
+  margin-top: 28px;
+}
+
+.site .tasks-list li {
+  border-bottom: 1px solid var(--rule);
+}
+
+/* The whole row is the switch: a press anywhere on it ticks the box */
+.site .task {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 0;
+  cursor: inherit;
+}
+
+.site .task input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.site .task-box {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 5px;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+@media (hover: hover) {
+  .site .task:hover .task-box {
+    border-color: var(--ink-2);
+  }
+}
+
+.site .task input:checked + .task-box {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* A tick drawn with two borders, so that it prints without background graphics too */
+.site .task input:checked + .task-box::after {
+  position: absolute;
+  top: 1px;
+  left: 5px;
+  width: 6px;
+  height: 11px;
+  border: solid #141414;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.site .task input:focus-visible + .task-box {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.site .task input:checked ~ .task-text {
+  color: var(--ink-3);
+}
+
+.site .tasks-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 56px;
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-3);
+  font-size: var(--fs-meta);
+}
+
+.site .tasks-url {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .site .tasks {
+    padding: 20px 20px 0;
+  }
+
+  .site .tasks-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- on paper ---------- */
+
+@page tasks {
+  size: A4;
+  margin: 12mm 14mm;
+}
+
+@media print {
+  .site .tasks {
+    max-width: none;
+    padding: 0;
+  }
+
+  .site .tasks-title {
+    font-size: 20pt;
+  }
+
+  .site .tasks-sum,
+  .site .tasks-foot .profiles {
+    display: none;
+  }
+
+  .site .tasks-list {
+    column-gap: 10mm;
+    margin-top: 5mm;
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+
+  .site .tasks-list li {
+    border-color: #D6D6D6;
+    break-inside: avoid;
+  }
+
+  .site .task {
+    gap: 3mm;
+    padding: 1.7mm 0;
+  }
+
+  .site .task-box,
+  .site .task input:checked + .task-box {
+    width: 3.8mm;
+    height: 3.8mm;
+    margin-top: 0.3mm;
+    border: 0.8pt solid #141414;
+    border-radius: 0.8mm;
+    background: none;
+  }
+
+  .site .task input:checked + .task-box::after {
+    top: 0.1mm;
+    left: 1.1mm;
+    width: 1.2mm;
+    height: 2.2mm;
+    border-width: 0 0.9pt 0.9pt 0;
+  }
+
+  .site .task input:checked ~ .task-text {
+    color: inherit;
+  }
+
+  .site .task input:focus-visible + .task-box {
+    outline: none;
+  }
+
+  .site .tasks-foot {
+    justify-content: center;
+    gap: 0 3mm;
+    margin-top: 6mm;
+    padding: 0;
+    border: 0;
+    font-size: 8pt;
+  }
+
+  .site .tasks-url {
+    display: inline;
+  }
+}

@@ -25,9 +25,9 @@ try {
       url.searchParams.set('theme', theme);
       await page.goto(url.href, { waitUntil: 'networkidle0' });
       // Fails the run when anything but this shape came back: an error page, another route, a script
-      // file, or the card where the banner was asked for (a server from before the banner existed)
-      await page.waitForSelector(`[data-profile-card="${name}"]`, { timeout: 10_000 });
-      await page.evaluate(() => document.fonts.ready);
+      // file, or the card where the banner was asked for (a server from before the banner existed).
+      // The card marks itself ready once its fonts are in and its dust is drawn
+      await page.waitForSelector(`[data-profile-card="${name}"][data-ready]`, { timeout: 10_000 });
 
       const imagePath = path.join(distDir, `${name}-${theme}.png`);
       await page.screenshot({ path: imagePath, clip: { x: 0, y: 0, ...size } });

@@ -1,0 +1,425 @@
+/* The welcome page: one full screen with the name, who that is, and the two ways on. */
+
+.site .welcome {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding: 72px 48px 112px;
+}
+
+.site .corner-tools {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+}
+
+.site .hero {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1344px;
+  margin: 0 auto;
+}
+
+/* ---------- the name: letters rise from behind their line ---------- */
+
+/* The size follows the width of the window all the way down: the longer word has to fit on one
+   line. In a short window it follows the height, so that the page still fits on one screen */
+.site .hero-name {
+  font-size: min(12.4vw, 11.5rem, max(4rem, 58svh - 252px));
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+}
+
+.site .name-line {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.site .name.is-settled > .name-line {
+  overflow: visible;
+}
+
+.site .name-letter,
+.site .name-glyph {
+  display: inline-block;
+}
+
+.site .name-letter {
+  animation: letter-rise 0.75s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+@keyframes letter-rise {
+  from { transform: translateY(108%); }
+}
+
+.site .name-glyph {
+  transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1), color 0.15s;
+}
+
+@media (hover: hover) {
+  .site .hero-name .name-letter:hover .name-glyph {
+    color: var(--name-hover);
+    transform: translateY(-7%);
+  }
+}
+
+/* ---------- photo, who that is, the ways on ---------- */
+
+.site .hero-grid {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 280px;
+  align-items: start;
+  gap: 56px;
+  margin-top: clamp(32px, 4vw, 60px);
+}
+
+.site .hero-photo {
+  width: 200px;
+  aspect-ratio: 1;
+}
+
+.site .welcome .label {
+  animation: wipe-in 0.7s var(--ease-out) 0.55s both;
+}
+
+@keyframes wipe-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.site .hero-lead {
+  max-width: 34em;
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: var(--fs-title);
+  line-height: 1.6;
+}
+
+.site .word {
+  display: inline-block;
+  animation: word-in 0.5s var(--ease-out) both;
+  animation-delay: calc(0.7s + var(--i) * 16ms);
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0.2;
+    transform: translateY(6px);
+  }
+}
+
+.site .hero-side {
+  display: grid;
+  gap: 20px;
+  animation: rise-in 0.6s var(--ease-out) 1.1s both;
+}
+
+.site .hero-side .actions {
+  flex-direction: column;
+}
+
+.site .hero-side .button-primary {
+  justify-content: space-between;
+}
+
+.site .place {
+  color: var(--ink-3);
+}
+
+/* A short window: less air above and below, so the page fits on one screen */
+@media (max-height: 760px) {
+  .site .welcome {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+
+  .site .hero-grid {
+    margin-top: 32px;
+  }
+}
+
+/* Between a tablet and a small laptop the three columns stay, with more of the width for the text */
+@media (max-width: 1239px) {
+  .site .hero-grid {
+    grid-template-columns: 160px minmax(0, 1fr) 248px;
+    gap: 40px;
+  }
+
+  .site .hero-photo {
+    width: 160px;
+  }
+}
+
+/* A tablet on its side: the intro in the size of running text, or the page would not fit */
+@media (min-width: 900px) and (max-width: 1239px) and (max-height: 800px) {
+  .site .hero-lead {
+    font-size: var(--fs-body);
+  }
+}
+
+/* ---------- narrower than 900px: one screen, filled ----------
+
+   The name at the top, the buttons and links at the bottom, and between them the photo with the
+   title, the place and the intro. Sizes follow the height of the window (svh: with a phone
+   browser's bars showing), and Welcome.jsx sets --fit to the largest scale at which everything
+   still fits. The type stops growing at a size that still reads as running text; past that, the
+   room left goes in equal parts above and below the photo and intro (the two 1fr rows) */
+@media (max-width: 899px) {
+  .site .welcome {
+    align-items: stretch;
+    padding: clamp(52px, 9svh, 88px) clamp(20px, 5vw, 44px) min(calc(clamp(16px, 4svh, 44px) * var(--fit, 1)), 56px);
+  }
+
+  .site .corner-tools {
+    top: 8px;
+    right: 8px;
+  }
+
+  .site .hero {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .site .hero-name {
+    font-size: min(12.4vw, calc(8.5svh * var(--fit, 1)), 7.5rem);
+  }
+
+  .site .hero-grid {
+    flex: 1;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows:
+      minmax(calc(clamp(14px, 3svh, 32px) * var(--fit, 1)), 1fr)
+      auto auto auto
+      minmax(calc(clamp(16px, 3svh, 32px) * var(--fit, 1)), 1fr)
+      auto auto;
+    grid-template-areas:
+      '. .'
+      'photo label'
+      'photo place'
+      'lead lead'
+      '. .'
+      'actions actions'
+      'profiles profiles';
+    gap: 0 clamp(16px, 3vw, 28px);
+    margin-top: 0;
+  }
+
+  .site .hero-copy,
+  .site .hero-side {
+    display: contents;
+  }
+
+  .site .hero-photo {
+    grid-area: photo;
+    align-self: center;
+    width: min(calc(clamp(56px, 10svh, 104px) * var(--fit, 1)), 30vw, 168px);
+  }
+
+  .site .welcome .label {
+    grid-area: label;
+    align-self: end;
+    font-size: min(calc(var(--fs-meta) * var(--fit, 1)), 16px);
+    letter-spacing: 0.1em;
+  }
+
+  .site .place {
+    grid-area: place;
+    align-self: start;
+    margin-top: 2px;
+    font-size: min(calc(var(--fs-meta) * var(--fit, 1)), 15px);
+  }
+
+  .site .hero-lead {
+    grid-area: lead;
+    max-width: 40em;
+    margin-top: calc(clamp(12px, 2.4svh, 24px) * var(--fit, 1));
+    font-size: min(calc(clamp(13px, 2.3svh, 18px) * var(--fit, 1)), max(20px, 2.6vw));
+    line-height: 1.55;
+  }
+
+  .site .hero-side .actions {
+    grid-area: actions;
+    gap: calc(10px * var(--fit, 1));
+    max-width: 480px;
+  }
+
+  .site .hero-side .actions .button {
+    height: min(calc(clamp(44px, 6.5svh, 52px) * var(--fit, 1)), 60px);
+    padding: 0 22px;
+    font-size: min(calc(16px * var(--fit, 1)), 18px);
+  }
+
+  .site .hero-side .actions .button:not(.button-primary) {
+    justify-content: center;
+  }
+
+  .site .hero-side .profiles {
+    grid-area: profiles;
+    margin-top: calc(clamp(12px, 2.2svh, 22px) * var(--fit, 1));
+  }
+
+  /* The side column no longer has a box of its own, so its parts arrive one by one */
+  .site .hero-side > * {
+    animation: rise-in 0.6s var(--ease-out) 1.1s both;
+  }
+}
+
+/* The two buttons share a row: both labels fit at a size in proportion to the button, down to a
+   320px phone (the size check measures that no label is cut) */
+@media (max-width: 899px) {
+  .site .hero-side .actions {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    max-width: 560px;
+  }
+
+  /* Each button as wide as its label needs, and the room left shared out, so the shorter label
+     gives the longer one space */
+  .site .hero-side .actions .button {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 0 clamp(10px, 3.4vw, 22px);
+    font-size: min(calc(clamp(12.5px, 3.8vw, 16px) * var(--fit, 1)), 17px);
+  }
+
+  /* Welcome.jsx found a label that would be cut: one above the other, full width */
+  .site .welcome[data-stack] .hero-side .actions {
+    flex-direction: column;
+    max-width: 480px;
+  }
+
+  .site .welcome[data-stack] .hero-side .actions .button {
+    flex: none;
+    padding: 0 22px;
+  }
+}
+
+/* A tablet, or a narrow window on a computer: the photo beside the title, the place and the intro,
+   as on a wide screen, and the buttons at their own width */
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 501px) {
+  .site .hero-grid {
+    grid-template-rows:
+      minmax(calc(clamp(18px, 3svh, 40px) * var(--fit, 1)), 1fr)
+      auto auto auto
+      minmax(calc(clamp(20px, 3svh, 40px) * var(--fit, 1)), 1fr)
+      auto auto;
+    grid-template-areas:
+      '. .'
+      'photo label'
+      'photo place'
+      'photo lead'
+      '. .'
+      'actions actions'
+      'profiles profiles';
+    column-gap: clamp(24px, 4vw, 40px);
+  }
+
+  .site .hero-photo {
+    align-self: start;
+    width: min(calc(clamp(96px, 14svh, 200px) * var(--fit, 1)), 24vw, 220px);
+  }
+
+  /* Everything beside the intro grows with it, or the title, the buttons and the links look small
+     next to a 24px intro */
+  .site .welcome .label {
+    align-self: start;
+    margin-top: 4px;
+    font-size: min(calc(15px * var(--fit, 1)), 21px);
+  }
+
+  .site .place {
+    font-size: min(calc(14px * var(--fit, 1)), 18px);
+  }
+
+  .site .hero-lead {
+    font-size: min(calc(clamp(15px, 2.3svh, 20px) * var(--fit, 1)), max(20px, 3vw));
+  }
+
+  .site .hero-side .actions {
+    gap: calc(12px * var(--fit, 1));
+    max-width: none;
+  }
+
+  .site .hero-side .actions .button {
+    flex: 0 0 auto;
+    gap: 10px;
+    min-width: 240px;
+    height: min(calc(clamp(48px, 6svh, 60px) * var(--fit, 1)), 66px);
+    padding: 0 32px;
+    font-size: min(calc(17px * var(--fit, 1)), 20px);
+  }
+
+  .site .hero-side .profiles {
+    gap: 6px 28px;
+    font-size: min(calc(15px * var(--fit, 1)), 19px);
+  }
+}
+
+/* A phone on its side: the name on one line, the photo, the intro and the ways on side by side */
+@media (min-width: 560px) and (max-height: 500px) {
+  .site .welcome {
+    padding: clamp(14px, 5svh, 28px) 24px;
+  }
+
+  .site .hero-name {
+    font-size: min(7vw, calc(14svh * var(--fit, 1)));
+  }
+
+  .site .name-line {
+    display: inline-block;
+    margin-right: 0.28em;
+  }
+
+  .site .hero-grid {
+    grid-template-columns: auto minmax(0, 1fr) minmax(180px, 30%);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      'photo label actions'
+      'photo lead actions'
+      'photo lead profiles'
+      'photo lead place';
+    gap: 0 20px;
+    margin-top: clamp(10px, 4svh, 20px);
+  }
+
+  .site .hero-photo {
+    align-self: start;
+    width: min(calc(clamp(56px, 18svh, 88px) * var(--fit, 1)), 120px);
+  }
+
+  .site .welcome .label {
+    align-self: start;
+  }
+
+  .site .hero-lead {
+    margin-top: 6px;
+    font-size: min(calc(clamp(12.5px, 3.6svh, 15px) * var(--fit, 1)), 17px);
+  }
+
+  .site .hero-side .actions {
+    flex-direction: column;
+    gap: 8px;
+    max-width: none;
+    margin-top: 0;
+  }
+
+  .site .hero-side .actions .button {
+    flex: none;
+    height: min(calc(clamp(38px, 11svh, 46px) * var(--fit, 1)), 52px);
+    padding: 0 20px;
+    font-size: 15px;
+  }
+
+  .site .place {
+    margin-top: 8px;
+  }
+}
