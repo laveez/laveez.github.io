@@ -10,8 +10,6 @@ import stylistic from '@stylistic/eslint-plugin';
 export default [
   { ignores: [ 'dist' ] },
   { files: [ '**/*.{js,jsx}' ], ...eslintReact.configs.recommended },
-  // The hooks rules come from eslint-plugin-react-hooks below
-  { files: [ '**/*.{js,jsx}' ], ...eslintReact.configs['disable-conflict-eslint-plugin-react-hooks'] },
   {
     files: [ '**/*.{js,jsx}' ],
     languageOptions: {
@@ -56,9 +54,21 @@ export default [
       '@stylistic/jsx-first-prop-new-line': [ 1, 'multiline' ],
       '@stylistic/jsx-indent-props': [ 1, 'first' ],
       '@stylistic/jsx-max-props-per-line': [ 1, { when: 'multiline' } ],
-      '@eslint-react/jsx-no-useless-fragment': 1,
-      // Lists here are letters and words split from fixed text, which repeat: their place is their key
+      '@eslint-react/jsx-no-useless-fragment': [ 1, { allowExpressions: false } ],
+      '@eslint-react/dom-no-unknown-property': 2,
+      // Every keyed list here is fixed text or fixed data that is never filtered or reordered (letters,
+      // words, the task list): its place is its key
       '@eslint-react/no-array-index-key': 0,
+      // eslint-plugin-react-hooks reports these; @eslint-react's copies of them would say it twice
+      '@eslint-react/error-boundaries': 0,
+      '@eslint-react/exhaustive-deps': 0,
+      '@eslint-react/purity': 0,
+      '@eslint-react/rules-of-hooks': 0,
+      '@eslint-react/set-state-in-effect': 0,
+      '@eslint-react/set-state-in-render': 0,
+      '@eslint-react/static-components': 0,
+      '@eslint-react/unsupported-syntax': 0,
+      '@eslint-react/use-memo': 0,
 
       'simple-import-sort/imports': 'warn',
       'simple-import-sort/exports': 'warn',
