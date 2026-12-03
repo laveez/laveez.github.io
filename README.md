@@ -1,13 +1,19 @@
 <div align="center">
 
+<a href="https://laveez.github.io/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://laveez.github.io/banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://laveez.github.io/banner-light.png">
+    <img src="https://laveez.github.io/banner-dark.png" alt="Niko Muukkonen, full stack developer at Reaktor. Open laveez.github.io" width="560">
+  </picture>
+</a>
+
 # laveez.github.io
 
-**Personal website & resume**
-
-React resume site: a welcome page, a one-page CV, a dust animation drawn on canvas, dark and light themes, and automated PDF generation.
+The source of [laveez.github.io](https://laveez.github.io/): a welcome page, a one-page CV with a dust animation drawn on canvas, and a PDF of the CV, all from one JSON file.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-brightgreen?style=flat-square)](https://nodejs.org)
+[![Node.js 22.12+](https://img.shields.io/badge/Node.js-22.12%2B-brightgreen?style=flat-square)](https://nodejs.org)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square)](https://react.dev)
 
 </div>
@@ -22,14 +28,14 @@ React resume site: a welcome page, a one-page CV, a dust animation drawn on canv
 
 ## Features
 
-- **Welcome page** — front page with links to the CV and the PDF; the CV lives at `/cv`
-- **One-page CV** — all sections on one scrolling page under a slim bar with section links (`/cv#work`, `/cv#projects`, ...)
-- **Responsive design** — dark by default with a light theme toggle; layouts from 320px phones to ultrawide monitors
-- **Dust animation** — canvas dust that moves with the scroll and the pointer, builds the closing sentence, and carries the transition between the two pages; a pause button and `prefers-reduced-motion` stop it
-- **Dynamic data** — resume content driven by a single JSON file
-- **PDF generation** — Puppeteer prints `/print`, the CV set for A4, to PDF
-- **Link preview card** — Puppeteer screenshots the `/profile-card` route into `card-dark.png` and `card-light.png`, plus a photo-less `banner-dark.png` and `banner-light.png` for READMEs
-- **CI/CD** — GitHub Actions lint, build, and deploy to GitHub Pages
+- **Welcome page**: one screen on any device, with links to the CV and the PDF
+- **One-page CV** at `/cv`: all sections on one scrolling page under a slim bar with section links (`/cv#work`, `/cv#projects`, ...), and a menu on phones
+- **Responsive design**: dark by default with a light theme switch; layouts from 320px phones to ultrawide monitors
+- **Dust animation**: canvas dust that gathers into the name when the site opens, moves with the scroll and the pointer, builds the closing sentence, and carries the passage between the two pages; a pause button and `prefers-reduced-motion` stop it
+- **Dynamic data**: all content comes from `data/resume.json`
+- **PDF generation**: Puppeteer prints `/print`, the CV set for A4, to PDF
+- **Link preview card and README banner**: Puppeteer screenshots `/profile-card` into `card-dark.png` and `card-light.png`, and into the photo-less `banner-dark.png` and `banner-light.png` shown above
+- **CI/CD**: GitHub Actions lint, build, and deploy to GitHub Pages
 
 ## Quick Start
 
@@ -51,7 +57,7 @@ Opens at [localhost:5173](http://localhost:5173).
 | `npm run lint` | Run ESLint |
 | `npm run lint:fix` | Run ESLint with auto-fix |
 | `npm run pdf` | Generate resume PDF via Puppeteer |
-| `npm run pdf:cover` | Generate cover-page PDF |
+| `npm run pdf:cover` | Generate the cover letter PDF from `/print-cover` (same file name as the resume PDF) |
 | `npm run card` | Generate the link-preview card and README banner images (dark and light) via Puppeteer |
 | `npm run preview` | Preview production build |
 
