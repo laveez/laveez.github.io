@@ -18,7 +18,8 @@ export const PROJECT_GROUPS = [
 export const CORE_SKILLS = new Set([
   'React', 'TypeScript', 'Kotlin', 'Android', 'Java', 'Spring Boot', 'Node.js', 'C# / .NET Core', 'PHP',
   'PostgreSQL', 'AWS', 'Kubernetes', 'Docker', 'GitHub Actions', 'Claude (Code, Skills, MCP)', 'GitHub Copilot',
-  'Agentic AI', 'Scrum', 'Kanban', 'Consulting', 'Leadership', 'Mentoring',
+  'Agentic AI', 'Software Development', 'Agile Methodologies', 'Scrum', 'Kanban', 'Consulting', 'Aerospace',
+  'Media & In-Flight Entertainment (IFE)', 'Leadership', 'Mentoring', 'Community Development',
 ]);
 
 export const placeOf = basics =>
