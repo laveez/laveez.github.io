@@ -1,4 +1,4 @@
-import { Fragment, useContext, useState } from 'react';
+import { Fragment, use, useState } from 'react';
 import Duration from '../components/common/Duration.jsx';
 import { DATE_FORMAT } from '../components/common/enums.js';
 import FormattedDateRange from '../components/common/FormattedDateRange.jsx';
@@ -22,7 +22,7 @@ const Switch = ({ icon, label, labelled, onClick, ...rest }) => (
 );
 
 export const ThemeToggle = ({ labelled = false }) => {
-  const { darkTheme, toggleTheme } = useContext(ThemeContext);
+  const { darkTheme, toggleTheme } = use(ThemeContext);
 
   return (
     <Switch
@@ -36,7 +36,7 @@ export const ThemeToggle = ({ labelled = false }) => {
 
 // Anything that moves by itself for more than five seconds needs a way to stop it
 export const MotionToggle = ({ labelled = false }) => {
-  const { motionOn, toggleMotion } = useContext(MotionContext);
+  const { motionOn, toggleMotion } = use(MotionContext);
 
   return (
     <Switch
@@ -135,7 +135,7 @@ export const SectionNav = ({ current, lead = null }) => {
 // letters while they rise; once they stand it lets go, so a hovered letter can lift
 export const RiseName = ({ name, className }) => {
   const motionOn = useMotionOn();
-  const cameThroughDust = useContext(CameThroughDustContext);
+  const cameThroughDust = use(CameThroughDustContext);
   const [ settled, setSettled ] = useState(!motionOn || cameThroughDust);
   const words = name.split(' ');
   const last = words.join('').length - 1;

@@ -8,6 +8,8 @@ import { Lead, ProfileLinks } from './parts.jsx';
 import Sections from './Sections.jsx';
 import { useMotionOn } from './state.js';
 
+const YEAR = new Date().getFullYear();
+
 // The page ends on the tagline, large. Each word stands as an outline with a lime copy on top,
 // which the dust builds from the left while the last screen stands still
 const ClosingLine = ({ basics }) => (
@@ -40,7 +42,7 @@ const ClosingLine = ({ basics }) => (
 // not whole yet. It is for the eye only: the footer itself is there for a screen reader all along
 const Foot = ({ basics }) => (
   <footer className="foot">
-    <span>© {new Date().getFullYear()} Niko Muukkonen / Laveez</span>
+    <span>© {YEAR} Niko Muukkonen / Laveez</span>
     <ProfileLinks profiles={basics.profiles} />
     <p className="foot-cue" aria-hidden="true">
       <Icon name="arrow-downward" />

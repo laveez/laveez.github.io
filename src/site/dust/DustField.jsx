@@ -132,6 +132,7 @@ const DustField = ({ onCv = false }) => {
     // The site's opening: the dust gathering into the name, while the page waits under the veil
     let opening = null;
     let nameLabel = null;
+    let revealing = 0;
     // The scroll as the dust follows it: with the page, or a little behind it if LOOK.glide says so
     let trail = 0;
     let lastTrail = 0;
@@ -801,7 +802,7 @@ const DustField = ({ onCv = false }) => {
     const unveil = () => {
       if (page.dataset.intro === 'reveal') return;
       page.dataset.intro = 'reveal';
-      setTimeout(() => {
+      revealing = setTimeout(() => {
         if (page.dataset.intro === 'reveal') delete page.dataset.intro;
         nameLabel?.remove();
         nameLabel = null;
@@ -1229,6 +1230,10 @@ const DustField = ({ onCv = false }) => {
     return () => {
       mounted = false;
       clearTimeout(fallback);
+      // A page that goes, or turns its theme, while it fades in is shown whole at once: the run
+      // after a change of theme does not play the opening again, so nothing else would end it
+      clearTimeout(revealing);
+      if (page.dataset.intro === 'reveal') delete page.dataset.intro;
       skipEvents.forEach(type => window.removeEventListener(type, skipOpening, { capture: true }));
       nameLabel?.remove();
       loop.stop();

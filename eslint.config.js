@@ -1,13 +1,15 @@
 import eslintPluginJSDoc from 'eslint-plugin-jsdoc';
-import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import globals from 'globals';
 import js from '@eslint/js';
+import eslintReact from '@eslint-react/eslint-plugin';
+import stylistic from '@stylistic/eslint-plugin';
 
 export default [
   { ignores: [ 'dist' ] },
+  { files: [ '**/*.{js,jsx}' ], ...eslintReact.configs.recommended },
   {
     files: [ '**/*.{js,jsx}' ],
     languageOptions: {
@@ -19,9 +21,8 @@ export default [
         sourceType: 'module',
       },
     },
-    settings: { react: { version: '18.3' } },
     plugins: {
-      react,
+      '@stylistic': stylistic,
       'react-hooks': reactHooks,
       'react-refresh': reactRefresh,
       'simple-import-sort': simpleImportSort,
@@ -29,10 +30,7 @@ export default [
     },
     rules: {
       ...js.configs.recommended.rules,
-      ...react.configs.recommended.rules,
-      ...react.configs['jsx-runtime'].rules,
       ...reactHooks.configs.recommended.rules,
-      'react/jsx-no-target-blank': 'off',
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
@@ -52,16 +50,25 @@ export default [
       'no-irregular-whitespace': 0,
       'no-unused-vars': 0,
 
-      'react/prop-types': 0,
-      'react/display-name': 0,
-      'react/jsx-closing-bracket-location': [ 1, 'line-aligned' ],
-      'react/jsx-first-prop-new-line': [ 1, 'multiline' ],
-      'react/jsx-indent-props': [ 1, 'first' ],
-      'react/jsx-max-props-per-line': [ 1, { when: 'multiline' } ],
-      'react/jsx-no-useless-fragment': 1,
-      'react/jsx-uses-vars': 1,
-      'react/jsx-uses-react': 0,
-      'react/react-in-jsx-scope': 0,
+      '@stylistic/jsx-closing-bracket-location': [ 1, 'line-aligned' ],
+      '@stylistic/jsx-first-prop-new-line': [ 1, 'multiline' ],
+      '@stylistic/jsx-indent-props': [ 1, 'first' ],
+      '@stylistic/jsx-max-props-per-line': [ 1, { when: 'multiline' } ],
+      '@eslint-react/jsx-no-useless-fragment': [ 1, { allowExpressions: false } ],
+      '@eslint-react/dom-no-unknown-property': 2,
+      // Every keyed list here is fixed text or fixed data that is never filtered or reordered (letters,
+      // words, the task list): its place is its key
+      '@eslint-react/no-array-index-key': 0,
+      // eslint-plugin-react-hooks reports these; @eslint-react's copies of them would say it twice
+      '@eslint-react/error-boundaries': 0,
+      '@eslint-react/exhaustive-deps': 0,
+      '@eslint-react/purity': 0,
+      '@eslint-react/rules-of-hooks': 0,
+      '@eslint-react/set-state-in-effect': 0,
+      '@eslint-react/set-state-in-render': 0,
+      '@eslint-react/static-components': 0,
+      '@eslint-react/unsupported-syntax': 0,
+      '@eslint-react/use-memo': 0,
 
       'simple-import-sort/imports': 'warn',
       'simple-import-sort/exports': 'warn',
