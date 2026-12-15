@@ -217,6 +217,14 @@
   ],
   "certificates": [
     {
+      "name": "Advanced Certified ScrumMaster®",
+      "issuer": "Scrum Alliance",
+      "issueDate": "2026-12-15",
+      "category": "Scrum & Agile",
+      "url": "https://bcert.me/v8xellqma",
+      "logoUrl": "/assets/acsm-logo.png"
+    },
+    {
       "name": "Certified Scrum Product Owner®",
       "issuer": "Scrum Alliance",
       "issueDate": "2026-11-25",
@@ -225,11 +233,11 @@
       "logoUrl": "/assets/cspo-logo.png"
     },
     {
-      "name": "Certified Scrum Master®",
+      "name": "Certified ScrumMaster®",
       "issuer": "Scrum Alliance",
       "issueDate": "2025-05-01",
       "category": "Scrum & Agile",
-      "url": "https://bcert.me/sjgtjtvgp",
+      "url": "https://bcert.me/vjgtjtvgp",
       "logoUrl": "/assets/csm-logo.png"
     },
     {
