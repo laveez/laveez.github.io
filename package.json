@@ -33,7 +33,7 @@
     "update-and-build": "node scripts/update-and-build.mjs"
   },
   "dependencies": {
-    "@fontsource/montserrat": "^5.3.0",
+    "@fontsource/montserrat": "^5.3.1",
     "@fontsource/open-sans": "^5.3.0",
     "puppeteer": "^26.0.0",
     "react": "^19.3.1",
